@@ -1,6 +1,6 @@
 {
     "properties": {
-        "description": "Denies creation or update of storage accounts that allow public blob access (allowBlobPublicAccess = true). Prevents accidental anonymous data exposure. Lab policy: test in Audit mode before enforcing Deny.",
+        "description": "Audits (or, with effect=Deny, denies) storage accounts that allow public blob access: allowBlobPublicAccess = true or not explicitly set to false. Prevents accidental anonymous data exposure. Lab policy: default effect is Audit; enforce Deny only after measuring impact.",
         "displayName": "DefenderForge - Deny public blob access on storage accounts",
         "metadata": {
             "category": "Storage",
@@ -15,9 +15,9 @@
                     "Audit",
                     "Disabled"
                 ],
-                "defaultValue": "Deny",
+                "defaultValue": "Audit",
                 "metadata": {
-                    "description": "Deny blocks non-compliant deployments; Audit only reports them. Start with Audit.",
+                    "description": "Audit only reports non-compliant deployments; Deny blocks them. Default is Audit (audit-first): measure impact, then set Deny explicitly at assignment time.",
                     "displayName": "Effect"
                 },
                 "type": "String"
@@ -31,8 +31,16 @@
                         "field": "type"
                     },
                     {
-                        "equals": true,
-                        "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess"
+                        "anyOf": [
+                            {
+                                "equals": true,
+                                "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess"
+                            },
+                            {
+                                "exists": false,
+                                "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess"
+                            }
+                        ]
                     }
                 ]
             },

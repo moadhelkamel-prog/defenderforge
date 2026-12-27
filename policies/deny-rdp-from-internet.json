@@ -1,7 +1,7 @@
 {
     "properties": {
-        "description": "Denies NSG security rules that allow inbound TCP traffic to destination port 3389 (RDP) from any internet source (*, Internet, or 0.0.0.0/0). Use Azure Bastion, VPN, or just-in-time access instead. Lab policy: test in Audit mode before enforcing Deny.",
-        "displayName": "DefenderForge - Deny RDP (3389) from the internet in NSG rules",
+        "description": "Audits (or, with effect=Deny, denies) NSG security rules that allow inbound TCP traffic to destination port 3389 (RDP) or 22 (SSH) from any internet source (*, Internet, 0.0.0.0/0, or ::/0), including a wildcard destination port. Use Azure Bastion, VPN, or just-in-time access instead. Known limit: a port range that merely contains 3389/22 (e.g. 3380-3390) is not matched. Lab policy: default effect is Audit; enforce Deny only after measuring impact.",
+        "displayName": "DefenderForge - Deny RDP (3389) and SSH (22) from the internet in NSG rules",
         "metadata": {
             "category": "Network",
             "source": "DefenderForge lab",
@@ -15,9 +15,9 @@
                     "Audit",
                     "Disabled"
                 ],
-                "defaultValue": "Deny",
+                "defaultValue": "Audit",
                 "metadata": {
-                    "description": "Deny blocks non-compliant deployments; Audit only reports them. Start with Audit.",
+                    "description": "Audit only reports non-compliant deployments; Deny blocks them. Default is Audit (audit-first): measure impact, then set Deny explicitly at assignment time.",
                     "displayName": "Effect"
                 },
                 "type": "String"
@@ -27,6 +27,14 @@
                 "metadata": {
                     "description": "Destination port treated as RDP.",
                     "displayName": "RDP port"
+                },
+                "type": "String"
+            },
+            "sshPort": {
+                "defaultValue": "22",
+                "metadata": {
+                    "description": "Destination port treated as SSH.",
+                    "displayName": "SSH port"
                 },
                 "type": "String"
             }
@@ -65,7 +73,8 @@
                                 "in": [
                                     "*",
                                     "Internet",
-                                    "0.0.0.0/0"
+                                    "0.0.0.0/0",
+                                    "::/0"
                                 ]
                             },
                             {
@@ -73,7 +82,8 @@
                                 "in": [
                                     "*",
                                     "Internet",
-                                    "0.0.0.0/0"
+                                    "0.0.0.0/0",
+                                    "::/0"
                                 ]
                             }
                         ]
@@ -81,16 +91,20 @@
                     {
                         "anyOf": [
                             {
-                                "equals": "[parameters('rdpPort')]",
-                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange"
+                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange",
+                                "in": [
+                                    "[parameters('rdpPort')]",
+                                    "[parameters('sshPort')]",
+                                    "*"
+                                ]
                             },
                             {
-                                "equals": "*",
-                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange"
-                            },
-                            {
-                                "equals": "[parameters('rdpPort')]",
-                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]"
+                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]",
+                                "in": [
+                                    "[parameters('rdpPort')]",
+                                    "[parameters('sshPort')]",
+                                    "*"
+                                ]
                             }
                         ]
                     }

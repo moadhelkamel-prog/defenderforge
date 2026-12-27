@@ -9,14 +9,17 @@ been assigned in a production tenant by this project. **Always test in Audit mod
 
 | File | Display name | Effect (default) | Mode | Category |
 |---|---|---|---|---|
-| `deny-public-blob-access.json` | Deny public blob access on storage accounts | `Deny` (parameterised) | Indexed | Storage |
-| `require-https-storage.json` | Require HTTPS-only and TLS 1.2 on storage accounts | `Deny` (parameterised) | Indexed | Storage |
-| `deny-rdp-from-internet.json` | Deny RDP (3389) from the internet in NSG rules | `Deny` (parameterised) | Indexed | Network |
+| `deny-public-blob-access.json` | Deny public blob access on storage accounts | `Audit` (set `Deny` to enforce) | Indexed | Storage |
+| `require-https-storage.json` | Require HTTPS-only and TLS 1.2+ on storage accounts | `Audit` (set `Deny` to enforce) | Indexed | Storage |
+| `deny-rdp-from-internet.json` | Deny RDP (3389) and SSH (22) from the internet in NSG rules | `Audit` (set `Deny` to enforce) | Indexed | Network |
 | `require-diagnostic-settings.json` | Audit Key Vaults without diagnostic settings | `AuditIfNotExists` | Indexed | Monitoring |
 
-Every definition carries an `effect` parameter so the same definition can run as `Audit`
-while you measure impact, then switch to `Deny` at assignment time without editing the
-definition. The diagnostic-settings policy is audit-only by design: missing diagnostics
+Every definition carries an `effect` parameter whose **default is `Audit`**, so
+assigning a policy without parameters can never block deployments by surprise: run as
+`Audit` while you measure impact, then switch to `Deny` explicitly at assignment time
+without editing the definition. The RDP/SSH policy matches exact ports and wildcard
+ports, but not a port *range* that merely contains 3389/22 (e.g. `3380-3390`) —
+review ranges manually. The diagnostic-settings policy is audit-only by design: missing diagnostics
 should be visible, not block vault creation (pair it with a separate `DeployIfNotExists`
 remediation policy if you want auto-configuration).
 

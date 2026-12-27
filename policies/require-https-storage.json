@@ -1,6 +1,6 @@
 {
     "properties": {
-        "description": "Denies storage accounts that do not enforce HTTPS-only traffic (supportsHttpsTrafficOnly) or that allow TLS versions below 1.2 (minimumTlsVersion). Lab policy: test in Audit mode before enforcing Deny.",
+        "description": "Audits (or, with effect=Deny, denies) storage accounts that do not enforce HTTPS-only traffic (supportsHttpsTrafficOnly not true) or that allow TLS below 1.2 (minimumTlsVersion not TLS1_2/TLS1_3). Lab policy: default effect is Audit; enforce Deny only after measuring impact.",
         "displayName": "DefenderForge - Require HTTPS-only and TLS 1.2 on storage accounts",
         "metadata": {
             "category": "Storage",
@@ -15,9 +15,9 @@
                     "Audit",
                     "Disabled"
                 ],
-                "defaultValue": "Deny",
+                "defaultValue": "Audit",
                 "metadata": {
-                    "description": "Deny blocks non-compliant deployments; Audit only reports them. Start with Audit.",
+                    "description": "Audit only reports non-compliant deployments; Deny blocks them. Default is Audit (audit-first): measure impact, then set Deny explicitly at assignment time.",
                     "displayName": "Effect"
                 },
                 "type": "String"
@@ -33,12 +33,15 @@
                     {
                         "anyOf": [
                             {
-                                "equals": false,
-                                "field": "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly"
+                                "field": "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly",
+                                "notEquals": true
                             },
                             {
                                 "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
-                                "notEquals": "TLS1_2"
+                                "notIn": [
+                                    "TLS1_2",
+                                    "TLS1_3"
+                                ]
                             }
                         ]
                     }
