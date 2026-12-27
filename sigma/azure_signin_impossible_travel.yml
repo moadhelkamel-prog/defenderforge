@@ -1,0 +1,31 @@
+title: Successful Entra ID Sign-in for Impossible Travel Correlation
+id: 7d5a9393-6cdf-5915-b675-6f962981fcfd
+status: experimental
+description: >
+    Pre-filter for impossible-travel analysis: a successful Microsoft Entra ID sign-in. Sigma
+    single-event rules cannot compute distance over time between two sign-ins, so this rule only
+    selects the successful sign-ins that a backend correlation (or the DefenderForge KQL rule
+    01-impossible-travel.kql) must pair up and check for physically impossible travel speed. Do not
+    alert on this rule alone without that correlation.
+references:
+    - https://attack.mitre.org/techniques/T1078/004/
+author: DefenderForge lab
+date: 2026-12-27
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        resultType: 0
+    filter_known_service_accounts:
+        userPrincipalName|startswith:
+            - 'svc-'
+            - 'breakglass-'
+    condition: selection and not filter_known_service_accounts
+falsepositives:
+    - Legitimate travel, VPN egress in another country, or a shared service account. Correlate two successes and required travel speed before alerting.
+level: medium
+tags:
+    - attack.initial_access
+    - attack.persistence
+    - attack.t1078.004

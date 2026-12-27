@@ -1,0 +1,27 @@
+title: Possible Entra ID Token Replay Indicator in Sign-in Risk Detail
+id: e44514e1-f53a-5e12-8010-573f39f204fa
+status: experimental
+description: >
+    Flags successful sign-ins whose ID Protection risk detail mentions a token anomaly, a possible
+    sign of stolen-token replay (pass-the-token). Token replay is hard to prove from sign-in logs
+    alone: treat this as a triage indicator and corroborate with session, device, and IP history.
+    Lab rule - verify the exact riskDetail values present in your tenant before relying on it.
+references:
+    - https://attack.mitre.org/techniques/T1550/001/
+author: DefenderForge lab
+date: 2026-12-27
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        resultType: 0
+        riskDetail|contains: 'token'
+    condition: selection
+falsepositives:
+    - Risk-engine false positives and legitimate token refresh from a new network. Confirm session continuity and device compliance before containment.
+level: high
+tags:
+    - attack.defense_evasion
+    - attack.lateral_movement
+    - attack.t1550.001

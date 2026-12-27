@@ -1,0 +1,29 @@
+title: Entra ID MFA Fatigue - Repeated MFA Denials or Timeouts
+id: 0fd7028b-bee3-5e85-b7ee-2b3c050a9cab
+status: experimental
+description: >
+    Detects a burst of MFA challenges that were denied, timed out, or failed for one user within 30
+    minutes, consistent with MFA fatigue (push bombing). Mirrors DefenderForge KQL
+    02-mfa-fatigue.kql. ResultTypes: 50074/50076 = MFA required, 500121 = MFA authentication failed,
+    denied, or timed out.
+references:
+    - https://attack.mitre.org/techniques/T1621/
+author: DefenderForge lab
+date: 2026-12-27
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        resultType:
+            - 50074
+            - 50076
+            - 500121
+    timeframe: 30m
+    condition: selection | count() by userPrincipalName >= 5
+falsepositives:
+    - User repeatedly mistapping Approve/Deny, new phone enrolment, or authenticator app problems. Correlate with a subsequent success from a new IP.
+level: high
+tags:
+    - attack.credential_access
+    - attack.t1621

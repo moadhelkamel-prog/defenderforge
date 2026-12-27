@@ -1,0 +1,32 @@
+title: Successful Entra ID Sign-in Using Legacy Authentication Protocol
+id: 67feaecd-d07b-5a64-9b4d-821b97431d64
+status: experimental
+description: >
+    Detects a successful sign-in over a legacy protocol (IMAP, POP3, SMTP AUTH, Exchange ActiveSync,
+    or other legacy clients) that cannot enforce modern MFA. Mirrors DefenderForge KQL
+    04-legacy-authentication.kql. Field values for clientAppUsed differ between the Graph API and
+    SigninLogs exports; verify the exact values in your pipeline before enabling.
+references:
+    - https://attack.mitre.org/techniques/T1078/004/
+author: DefenderForge lab
+date: 2026-12-27
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        resultType: 0
+        clientAppUsed:
+            - 'IMAP4'
+            - 'POP3'
+            - 'SMTP'
+            - 'Exchange ActiveSync'
+            - 'Other clients'
+    condition: selection
+falsepositives:
+    - Approved legacy mail clients, scanners, or service accounts that have not yet migrated to modern authentication. Track down and migrate rather than allowlisting indefinitely.
+level: medium
+tags:
+    - attack.initial_access
+    - attack.defense_evasion
+    - attack.t1078.004

@@ -1,0 +1,28 @@
+title: Entra ID Conditional Access Policy Created, Updated, or Deleted
+id: c4b6059a-73d9-57ea-86fc-99edee3ad750
+status: experimental
+description: >
+    Detects creation, update, or deletion of a Conditional Access policy, which can weaken MFA or
+    device requirements for the whole tenant. Mirrors DefenderForge KQL
+    10-conditional-access-policy-change.kql.
+references:
+    - https://attack.mitre.org/techniques/T1562/001/
+author: DefenderForge lab
+date: 2026-12-27
+logsource:
+    product: azure
+    service: auditlogs
+detection:
+    selection:
+        operationName:
+            - 'Add conditional access policy'
+            - 'Update conditional access policy'
+            - 'Delete conditional access policy'
+        result: 'success'
+    condition: selection
+falsepositives:
+    - Planned policy rollouts and report-only to enforced transitions. Correlate with change records and diff the policy before and after.
+level: high
+tags:
+    - attack.defense_evasion
+    - attack.t1562.001

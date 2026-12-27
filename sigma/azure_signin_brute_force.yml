@@ -1,0 +1,29 @@
+title: Entra ID Brute Force - Repeated Password Failures for One User
+id: 12272b57-8a01-5d08-a09f-14b605a4d4a4
+status: experimental
+description: >
+    Detects repeated invalid-password failures against a single user within one hour, consistent
+    with password guessing. Mirrors the failure side of DefenderForge KQL
+    11-brute-force-success-after-failures.kql; a success shortly after this burst is the
+    highest-priority case. ResultTypes: 50126 = invalid username or password, 50053 = account
+    locked.
+references:
+    - https://attack.mitre.org/techniques/T1110/001/
+author: DefenderForge lab
+date: 2026-12-27
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        resultType:
+            - 50126
+            - 50053
+    timeframe: 1h
+    condition: selection | count() by userPrincipalName >= 10
+falsepositives:
+    - User who forgot a recently changed password, or a second device retrying a stale credential. Check whether failures stop after a success from a known IP.
+level: high
+tags:
+    - attack.credential_access
+    - attack.t1110.001

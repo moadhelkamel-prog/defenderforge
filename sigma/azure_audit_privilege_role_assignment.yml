@@ -1,0 +1,39 @@
+title: Sensitive Entra ID Directory Role Assignment
+id: aec6d6e9-f674-567d-8e85-6aed15908823
+status: experimental
+description: >
+    Detects assignment of a highly privileged directory role (for example Global Administrator) to a
+    principal. Mirrors DefenderForge KQL 05-privilege-role-assignment.kql. The modified-properties
+    structure of AuditLogs varies by export pipeline; verify how the role name is flattened in your
+    backend and adjust the field name if needed.
+references:
+    - https://attack.mitre.org/techniques/T1098/003/
+author: DefenderForge lab
+date: 2026-12-27
+logsource:
+    product: azure
+    service: auditlogs
+detection:
+    selection:
+        operationName:
+            - 'Add member to role'
+            - 'Add eligible member to role'
+            - 'Add scoped role member'
+        result: 'success'
+    selection_sensitive_role:
+        targetResources.modifiedProperties.newValue|contains:
+            - 'Global Administrator'
+            - 'Privileged Role Administrator'
+            - 'Security Administrator'
+            - 'Conditional Access Administrator'
+            - 'Application Administrator'
+            - 'User Administrator'
+            - 'Authentication Administrator'
+    condition: selection and selection_sensitive_role
+falsepositives:
+    - Planned admin onboarding, PIM activation workflows, and break-glass account maintenance. Correlate with an approved change ticket; alert immediately for Global Administrator regardless.
+level: high
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.t1098.003

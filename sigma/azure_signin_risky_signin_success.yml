@@ -1,0 +1,28 @@
+title: High-Risk Entra ID Sign-in That Succeeded
+id: 74513578-71b0-526d-bf6a-82694f410766
+status: experimental
+description: >
+    Detects a successful sign-in that Microsoft Entra ID Protection rated high risk, which should
+    normally be blocked or stepped up. Mirrors DefenderForge KQL 12-risky-signin-success.kql. Risk
+    fields require Entra ID P2 licensing; without it they may be empty and this rule will not fire.
+references:
+    - https://attack.mitre.org/techniques/T1078/004/
+author: DefenderForge lab
+date: 2026-12-27
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        resultType: 0
+        riskLevelAggregated: 'high'
+    filter_remediated:
+        riskState: 'remediated'
+    condition: selection and not filter_remediated
+falsepositives:
+    - Legitimate travel or a new device flagged by the risk engine. Priority is a high-risk success with no MFA or password-change remediation.
+level: high
+tags:
+    - attack.initial_access
+    - attack.persistence
+    - attack.t1078.004
