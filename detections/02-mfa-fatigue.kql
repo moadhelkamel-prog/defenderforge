@@ -1,0 +1,41 @@
+// Name: MFA Fatigue - Repeated MFA Push Denials / Timeouts
+// Description: Detects a burst of MFA challenges that were denied, timed out, or
+//   failed for one user, consistent with MFA fatigue (push bombing) attacks.
+// MITRE ATT&CK: Credential Access - T1621 Multi-Factor Authentication Request Generation
+// Severity: High
+// Required tables/connectors: SigninLogs (Microsoft Entra ID connector)
+// False positives / tuning notes: User repeatedly mistapping, new phone enrolment,
+//   or authenticator app issues. Tune Threshold per population; correlate with a
+//   subsequent success (see 11-brute-force-success-after-failures.kql) to prioritise.
+//   ResultTypes: 50074 = MFA required, 50076 = MFA required (conditional access),
+//   500121 = MFA authentication failed / denied / timed out.
+// Author: DefenderForge lab
+
+let Lookback = 1d;
+let Window = 30m;
+let Threshold = 5;
+SigninLogs
+| where TimeGenerated > ago(Lookback)
+| where ResultType in (50074, 50076, 500121)
+| summarize FailureCount = count(),
+            DistinctIPs = dcount(IPAddress),
+            IPAddresses = make_set(IPAddress, 10),
+            Apps = make_set(AppDisplayName, 10),
+            FirstSeen = min(TimeGenerated),
+            LastSeen = max(TimeGenerated)
+        by UserPrincipalName, bin(TimeGenerated, Window)
+| where FailureCount >= Threshold
+| project TimeGenerated = LastSeen,
+          Account = UserPrincipalName,
+          IPAddress = tostring(IPAddresses[0]),
+          FailureCount,
+          DistinctIPs,
+          IPAddresses,
+          Apps,
+          FirstSeen,
+          LastSeen,
+          Severity = "High",
+          Description = strcat("MFA fatigue pattern: ", FailureCount,
+                               " MFA failures for ", UserPrincipalName,
+                               " within ", tostring(Window))
+| sort by TimeGenerated desc

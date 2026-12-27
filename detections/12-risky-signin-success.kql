@@ -1,0 +1,33 @@
+// Name: High-Risk Sign-in That Succeeded
+// Description: Detects successful sign-ins that Entra ID Protection rated high
+//   risk (aggregated), which should normally be blocked or stepped up with MFA.
+// MITRE ATT&CK: Initial Access / Persistence - T1078 Valid Accounts
+// Severity: High
+// Required tables/connectors: SigninLogs (Microsoft Entra ID connector; ID Protection risk fields require Entra ID P2)
+// False positives / tuning notes: Legitimate travel or new device flagged by the
+//   risk engine. Check whether Conditional Access required MFA / password change;
+//   a high-risk success with no remediation is the priority case. Without P2
+//   licensing the risk fields may be empty and this rule will not fire.
+// Author: DefenderForge lab
+
+let Lookback = 1d;
+SigninLogs
+| where TimeGenerated > ago(Lookback)
+| where ResultType == 0
+| where RiskLevelAggregated =~ "high" or RiskState =~ "atRisk"
+| project TimeGenerated,
+          Account = UserPrincipalName,
+          IPAddress,
+          Location,
+          AppDisplayName,
+          ClientAppUsed,
+          RiskLevelAggregated,
+          RiskLevelDuringSignIn,
+          RiskState,
+          RiskDetail,
+          ConditionalAccessStatus,
+          Severity = "High",
+          Description = strcat("High-risk sign-in succeeded for ", UserPrincipalName,
+                               " from ", IPAddress, " (risk: ", RiskLevelAggregated,
+                               ", CA: ", ConditionalAccessStatus, ")")
+| sort by TimeGenerated desc

@@ -1,0 +1,44 @@
+// Name: Successful Sign-in After Repeated Failures (Brute Force Success)
+// Description: Detects a successful sign-in for a user shortly after many failed
+//   attempts, indicating the attacker may have guessed/sprayed the right password.
+// MITRE ATT&CK: Credential Access - T1110 Brute Force
+// Severity: High
+// Required tables/connectors: SigninLogs (Microsoft Entra ID connector)
+// False positives / tuning notes: User finally remembering a changed password, or
+//   a stale credential on a second device. Prioritise when the success IP differs
+//   from the user's usual locations or is the same IP as the failures.
+// Author: DefenderForge lab
+
+let Lookback = 1d;
+let FailureThreshold = 10;
+let Window = 1h;
+let Failures = SigninLogs
+    | where TimeGenerated > ago(Lookback)
+    | where ResultType in (50126, 50053, 500121)
+    | summarize FailureCount = count(),
+                FailureIPs = make_set(IPAddress, 10),
+                FirstFailure = min(TimeGenerated),
+                LastFailure = max(TimeGenerated)
+            by UserPrincipalName, bin(TimeGenerated, Window)
+    | where FailureCount >= FailureThreshold;
+let Successes = SigninLogs
+    | where TimeGenerated > ago(Lookback)
+    | where ResultType == 0
+    | project SuccessTime = TimeGenerated, UserPrincipalName,
+              SuccessIP = IPAddress, AppDisplayName, Location;
+Failures
+| join kind=inner Successes on UserPrincipalName
+| where SuccessTime between (FirstFailure .. (LastFailure + Window))
+| project TimeGenerated = SuccessTime,
+          Account = UserPrincipalName,
+          IPAddress = SuccessIP,
+          FailureCount,
+          FailureIPs,
+          FirstFailure,
+          LastFailure,
+          AppDisplayName,
+          Location,
+          Severity = "High",
+          Description = strcat("Sign-in success for ", UserPrincipalName, " after ",
+                               FailureCount, " failures; success IP ", SuccessIP)
+| sort by TimeGenerated desc

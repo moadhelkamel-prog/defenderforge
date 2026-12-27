@@ -1,0 +1,33 @@
+// Name: Conditional Access Policy Created, Updated, or Deleted
+// Description: Detects changes to Conditional Access policies, which can silently
+//   weaken MFA / compliant-device enforcement for the whole tenant.
+// MITRE ATT&CK: Defense Evasion - T1562.001 Impair Defenses: Disable or Modify Tools
+// Severity: High
+// Required tables/connectors: AuditLogs (Microsoft Entra ID connector)
+// False positives / tuning notes: Planned policy rollouts and report-only tuning.
+//   Any deletion or exclusion-group change should be reviewed same-day; correlate
+//   Initiator with approved change tickets. Policy name extraction depends on
+//   targetResources shape - verify in your tenant during testing.
+// Author: DefenderForge lab
+
+let Lookback = 1d;
+AuditLogs
+| where TimeGenerated > ago(Lookback)
+| where OperationName has_any ("conditional access policy", "Conditional Access policy")
+   or OperationName in~ ("Add conditional access policy",
+                         "Update conditional access policy",
+                         "Delete conditional access policy")
+| extend Initiator = tostring(InitiatedBy.user.userPrincipalName),
+         InitiatorIP = tostring(InitiatedBy.user.ipAddress),
+         PolicyName = tostring(TargetResources[0].displayName)
+| project TimeGenerated,
+          Account = Initiator,
+          IPAddress = InitiatorIP,
+          PolicyName,
+          OperationName,
+          Result,
+          Category,
+          Severity = "High",
+          Description = strcat("Conditional Access change: ", OperationName,
+                               " on '", PolicyName, "' by ", Initiator, " (", Result, ")")
+| sort by TimeGenerated desc

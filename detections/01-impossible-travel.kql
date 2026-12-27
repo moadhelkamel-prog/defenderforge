@@ -1,0 +1,56 @@
+// Name: Impossible Travel - Successful Sign-ins from Distant Locations
+// Description: Detects two successful sign-ins for the same user from locations
+//   too far apart to travel between in the elapsed time, suggesting credential theft.
+// MITRE ATT&CK: Defense Evasion / Persistence - T1078 Valid Accounts
+// Severity: High
+// Required tables/connectors: SigninLogs (Microsoft Entra ID connector)
+// False positives / tuning notes: VPN/proxy egress changes, mobile carrier NAT,
+//   shared service accounts, and inaccurate IP geolocation. Allowlist known VPN
+//   egress ranges and service accounts; raise SpeedThresholdKmh for executives
+//   who travel frequently. LocationDetails coordinates may be empty for some IPs.
+// Author: DefenderForge lab
+
+let Lookback = 14d;
+let MaxTimeBetweenHours = 12.0;
+let SpeedThresholdKmh = 800.0;
+let MinDistanceKm = 500.0;
+SigninLogs
+| where TimeGenerated > ago(Lookback)
+| where ResultType == 0  // success only
+| extend Latitude = todouble(LocationDetails.geoCoordinates.latitude),
+         Longitude = todouble(LocationDetails.geoCoordinates.longitude),
+         City = tostring(LocationDetails.city),
+         Country = tostring(LocationDetails.countryOrRegion)
+| where isnotempty(Latitude) and isnotempty(Longitude)
+| project TimeGenerated, UserPrincipalName, IPAddress, Latitude, Longitude, City, Country, AppDisplayName, DeviceDetail
+| sort by UserPrincipalName asc, TimeGenerated asc
+| extend PrevTime = prev(TimeGenerated),
+         PrevUser = prev(UserPrincipalName),
+         PrevIP = prev(IPAddress),
+         PrevLat = prev(Latitude),
+         PrevLon = prev(Longitude),
+         PrevCity = prev(City),
+         PrevCountry = prev(Country)
+| where UserPrincipalName == PrevUser and isnotempty(PrevTime)
+| extend ElapsedHours = datetime_diff('second', TimeGenerated, PrevTime) / 3600.0,
+         // geo_distance_2points returns metres
+         DistanceKm = geo_distance_2points(Longitude, Latitude, PrevLon, PrevLat) / 1000.0
+| where ElapsedHours > 0 and ElapsedHours <= MaxTimeBetweenHours
+| extend SpeedKmh = DistanceKm / ElapsedHours
+| where DistanceKm >= MinDistanceKm and SpeedKmh > SpeedThresholdKmh
+| project TimeGenerated,
+          Account = UserPrincipalName,
+          IPAddress,
+          PreviousIPAddress = PrevIP,
+          PreviousLocation = strcat(PrevCity, ", ", PrevCountry),
+          CurrentLocation = strcat(City, ", ", Country),
+          PreviousSigninTime = PrevTime,
+          ElapsedHours = round(ElapsedHours, 2),
+          DistanceKm = round(DistanceKm, 0),
+          SpeedKmh = round(SpeedKmh, 0),
+          AppDisplayName,
+          Severity = "High",
+          Description = strcat("Impossible travel for ", UserPrincipalName, ": ",
+                               round(DistanceKm, 0), " km in ", round(ElapsedHours, 2),
+                               " h (", round(SpeedKmh, 0), " km/h)")
+| sort by TimeGenerated desc

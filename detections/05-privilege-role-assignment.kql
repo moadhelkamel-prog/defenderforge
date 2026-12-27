@@ -1,0 +1,45 @@
+// Name: Sensitive Entra ID Role Assignment
+// Description: Detects assignment of a highly privileged directory role
+//   (Global Administrator, Privileged Role Administrator, etc.) to a principal.
+// MITRE ATT&CK: Privilege Escalation / Persistence - T1098 Account Manipulation
+// Severity: High
+// Required tables/connectors: AuditLogs (Microsoft Entra ID connector)
+// False positives / tuning notes: Planned admin onboarding, PIM activation
+//   workflows, and break-glass account maintenance. Correlate with change
+//   tickets; alert immediately for Global Administrator regardless. Role names
+//   are matched from targetResources modifiedProperties; verify the exact
+//   property name in your tenant if the rule returns no rows in testing.
+// Author: DefenderForge lab
+
+let Lookback = 1d;
+let SensitiveRoles = dynamic(["Global Administrator", "Privileged Role Administrator",
+                              "Security Administrator", "Conditional Access Administrator",
+                              "Application Administrator", "Cloud Application Administrator",
+                              "Exchange Administrator", "SharePoint Administrator",
+                              "User Administrator", "Authentication Administrator"]);
+AuditLogs
+| where TimeGenerated > ago(Lookback)
+| where OperationName in~ ("Add member to role", "Add eligible member to role",
+                           "Add scoped role member", "Add member to role completed (PIM activation)")
+| where Result =~ "success"
+| extend Initiator = tostring(InitiatedBy.user.userPrincipalName),
+         InitiatorIP = tostring(InitiatedBy.user.ipAddress),
+         TargetUser = tostring(TargetResources[0].userPrincipalName),
+         TargetDisplayName = tostring(TargetResources[0].displayName)
+| mv-expand ModifiedProperty = TargetResources[0].modifiedProperties
+| extend PropertyName = tostring(ModifiedProperty.displayName),
+         NewValue = tostring(ModifiedProperty.newValue)
+| where PropertyName in~ ("Role.DisplayName", "RoleDefinitionId") or NewValue has_any (SensitiveRoles)
+| extend RoleName = trim('"', NewValue)
+| where RoleName in~ (SensitiveRoles) or NewValue has_any (SensitiveRoles)
+| project TimeGenerated,
+          Account = TargetUser,
+          IPAddress = InitiatorIP,
+          Initiator,
+          TargetDisplayName,
+          RoleName,
+          OperationName,
+          Severity = "High",
+          Description = strcat("Sensitive role '", RoleName, "' assigned to ",
+                               TargetUser, " by ", Initiator)
+| sort by TimeGenerated desc

@@ -1,0 +1,30 @@
+// Name: Network Security Group Rule Created or Modified
+// Description: Detects creation/modification of an NSG security rule, which can
+//   expose management ports (RDP/SSH) or weaken network segmentation.
+// MITRE ATT&CK: Defense Evasion - T1562.004 Impair Defenses: Disable or Modify System Firewall
+// Severity: Medium
+// Required tables/connectors: AzureActivity (Azure Activity connector)
+// False positives / tuning notes: Planned network changes via IaC pipelines.
+//   Correlate Caller with deployment service principals and change windows;
+//   raise severity when the request body opens 22/3389 to 0.0.0.0/0 (parse
+//   Properties.requestbody in your tenant to add that condition).
+// Author: DefenderForge lab
+
+let Lookback = 1d;
+AzureActivity
+| where TimeGenerated > ago(Lookback)
+| where OperationNameValue =~ "Microsoft.Network/networkSecurityGroups/securityRules/write"
+| where ActivityStatusValue =~ "Success"
+| extend RequestBody = tostring(Properties.requestbody)
+| project TimeGenerated,
+          Account = Caller,
+          IPAddress = CallerIpAddress,
+          ResourceGroup,
+          Resource = _ResourceId,
+          OperationName = OperationNameValue,
+          RequestBody,
+          CorrelationId,
+          Severity = "Medium",
+          Description = strcat("NSG security rule changed by ", Caller,
+                               " on ", _ResourceId)
+| sort by TimeGenerated desc

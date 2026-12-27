@@ -1,0 +1,35 @@
+// Name: Storage Account Public Blob Access Enabled
+// Description: Detects a storage account write that enables (or leaves enabled)
+//   public blob access, a common cause of accidental data exposure.
+// MITRE ATT&CK: Exfiltration / Collection - T1530 Data from Cloud Storage Object
+// Severity: High
+// Required tables/connectors: AzureActivity (Azure Activity connector)
+// False positives / tuning notes: Intentionally public static-website storage.
+//   Maintain an allowlist of approved public accounts; everything else should
+//   alert. The request body format varies by client (ARM/Bicep/portal), so the
+//   match is a tolerant string search - verify against a test change.
+// Author: DefenderForge lab
+
+let Lookback = 1d;
+let ApprovedPublicAccounts = dynamic([]);  // e.g. dynamic(["stpublicwebsite01"])
+AzureActivity
+| where TimeGenerated > ago(Lookback)
+| where OperationNameValue =~ "Microsoft.Storage/storageAccounts/write"
+| where ActivityStatusValue =~ "Success"
+| extend RequestBody = tostring(Properties.requestbody),
+         StorageAccount = tostring(split(_ResourceId, "/")[-1])
+| where RequestBody has "allowBlobPublicAccess"
+| where RequestBody matches regex @"(?i)allowBlobPublicAccess\D{0,5}true"
+| where StorageAccount !in~ (ApprovedPublicAccounts)
+| project TimeGenerated,
+          Account = Caller,
+          IPAddress = CallerIpAddress,
+          ResourceGroup,
+          StorageAccount,
+          Resource = _ResourceId,
+          OperationName = OperationNameValue,
+          CorrelationId,
+          Severity = "High",
+          Description = strcat("Public blob access enabled on storage account ",
+                               StorageAccount, " by ", Caller)
+| sort by TimeGenerated desc

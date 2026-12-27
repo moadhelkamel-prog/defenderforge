@@ -1,0 +1,30 @@
+// Name: VM Custom Script Extension Execution
+// Description: Detects deployment of a CustomScript (or RunCommand) extension to
+//   a virtual machine, a powerful code-execution path often abused post-compromise.
+// MITRE ATT&CK: Execution - T1059 Command and Scripting Interpreter
+// Severity: High
+// Required tables/connectors: AzureActivity (Azure Activity connector)
+// False positives / tuning notes: Legitimate provisioning/bootstrap via IaC or
+//   Azure Policy guest configuration. Allowlist deployment identities and known
+//   script URIs; alert on interactive human callers outside change windows.
+// Author: DefenderForge lab
+
+let Lookback = 1d;
+AzureActivity
+| where TimeGenerated > ago(Lookback)
+| where OperationNameValue =~ "Microsoft.Compute/virtualMachines/extensions/write"
+| where ActivityStatusValue =~ "Success"
+| extend RequestBody = tostring(Properties.requestbody)
+| where RequestBody has_any ("CustomScript", "CustomScriptExtension", "RunCommand")
+| project TimeGenerated,
+          Account = Caller,
+          IPAddress = CallerIpAddress,
+          ResourceGroup,
+          Resource = _ResourceId,
+          OperationName = OperationNameValue,
+          RequestBody,
+          CorrelationId,
+          Severity = "High",
+          Description = strcat("VM script extension deployed by ", Caller,
+                               " on ", _ResourceId)
+| sort by TimeGenerated desc

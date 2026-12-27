@@ -1,0 +1,39 @@
+// Name: Legacy Authentication Protocol Sign-in
+// Description: Detects sign-ins using legacy protocols (IMAP, POP3, SMTP AUTH,
+//   Exchange ActiveSync) that bypass modern MFA / Conditional Access controls.
+// MITRE ATT&CK: Defense Evasion / Persistence - T1078 Valid Accounts
+// Severity: Medium
+// Required tables/connectors: SigninLogs (Microsoft Entra ID connector)
+// False positives / tuning notes: Legitimate legacy mail clients, scanners, or
+//   service accounts that have not migrated. Inventory expected clients first,
+//   then alert on new users/IPs; the end state should be blocking via
+//   Conditional Access and this rule becoming near-silent.
+// Author: DefenderForge lab
+
+let Lookback = 1d;
+let LegacyClients = dynamic(["IMAP", "POP3", "SMTP", "Exchange ActiveSync",
+                             "IMAP4", "POP", "Authenticated SMTP"]);
+SigninLogs
+| where TimeGenerated > ago(Lookback)
+| where ClientAppUsed in~ (LegacyClients)
+| summarize SigninCount = count(),
+            SuccessCount = countif(ResultType == 0),
+            FailureCount = countif(ResultType != 0),
+            IPAddresses = make_set(IPAddress, 10),
+            FirstSeen = min(TimeGenerated),
+            LastSeen = max(TimeGenerated)
+        by UserPrincipalName, ClientAppUsed, AppDisplayName
+| project TimeGenerated = LastSeen,
+          Account = UserPrincipalName,
+          IPAddress = tostring(IPAddresses[0]),
+          ClientAppUsed,
+          AppDisplayName,
+          SigninCount,
+          SuccessCount,
+          FailureCount,
+          IPAddresses,
+          FirstSeen,
+          Severity = "Medium",
+          Description = strcat("Legacy authentication (", ClientAppUsed, ") by ",
+                               UserPrincipalName, ": ", SuccessCount, " successes")
+| sort by TimeGenerated desc
