@@ -1,0 +1,49 @@
+{
+  "id": "success-after-failures",
+  "title": "Successful sign-in after repeated failures",
+  "description": "A successful sign-in preceded by many failures for the same user in a short window; verify it was the legitimate user and not a guessed password.",
+  "severity": "high",
+  "mitre": {
+    "tactic": "Credential Access",
+    "tactic_id": "TA0006",
+    "technique_id": "T1110",
+    "technique": "Brute Force"
+  },
+  "filters": [
+    {
+      "field": "ResultType",
+      "operator": "ne",
+      "value": 0
+    }
+  ],
+  "grouping": [
+    "UserPrincipalName"
+  ],
+  "aggregation": {
+    "type": "count",
+    "threshold": 5,
+    "window_minutes": 30,
+    "extra": {
+      "requires_success_after": true
+    },
+    "config_keys": {
+      "threshold": "success_after_failures_count",
+      "window_minutes": "success_after_failures_window_minutes"
+    }
+  },
+  "evidence": [
+    "TimeGenerated",
+    "UserPrincipalName",
+    "IPAddress",
+    "ResultType",
+    "AppDisplayName"
+  ],
+  "false_positives": [
+    "User finally remembering the correct password",
+    "Password change propagating across devices"
+  ],
+  "source": {
+    "table": "SigninLogs",
+    "python_source": "entra_signins"
+  }
+}

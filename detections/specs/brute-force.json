@@ -1,0 +1,47 @@
+{
+  "id": "brute-force",
+  "title": "Brute-force sign-in failures for one account",
+  "description": "Many failed sign-ins for one account from one IP in a short window, consistent with password guessing.",
+  "severity": "medium",
+  "mitre": {
+    "tactic": "Credential Access",
+    "tactic_id": "TA0006",
+    "technique_id": "T1110.001",
+    "technique": "Brute Force: Password Guessing"
+  },
+  "filters": [
+    {
+      "field": "ResultType",
+      "operator": "ne",
+      "value": 0
+    }
+  ],
+  "grouping": [
+    "UserPrincipalName",
+    "IPAddress"
+  ],
+  "aggregation": {
+    "type": "count",
+    "threshold": 8,
+    "window_minutes": 15,
+    "config_keys": {
+      "threshold": "brute_force_count",
+      "window_minutes": "brute_force_window_minutes"
+    }
+  },
+  "evidence": [
+    "TimeGenerated",
+    "UserPrincipalName",
+    "IPAddress",
+    "ResultType",
+    "AppDisplayName"
+  ],
+  "false_positives": [
+    "User who forgot a recently changed password",
+    "Stale credentials cached on a device or app"
+  ],
+  "source": {
+    "table": "SigninLogs",
+    "python_source": "entra_signins"
+  }
+}

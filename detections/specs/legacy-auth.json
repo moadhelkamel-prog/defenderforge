@@ -1,0 +1,52 @@
+{
+  "id": "legacy-auth",
+  "title": "Legacy authentication protocol used",
+  "description": "Sign-in using a legacy protocol (IMAP/POP3/SMTP/Exchange ActiveSync) that cannot enforce MFA and should be blocked by Conditional Access. Severity is medium on success, low on failure in the Python engine.",
+  "severity": "medium",
+  "mitre": {
+    "tactic": "Initial Access",
+    "tactic_id": "TA0001",
+    "technique_id": "T1078",
+    "technique": "Valid Accounts"
+  },
+  "filters": [
+    {
+      "field": "ClientAppUsed",
+      "operator": "in",
+      "value": [
+        "IMAP",
+        "POP3",
+        "SMTP",
+        "Authenticated SMTP",
+        "Exchange ActiveSync",
+        "Other clients"
+      ]
+    }
+  ],
+  "grouping": [
+    "UserPrincipalName",
+    "ClientAppUsed"
+  ],
+  "aggregation": {
+    "type": "count",
+    "threshold": 1,
+    "window_minutes": null,
+    "config_keys": {}
+  },
+  "evidence": [
+    "TimeGenerated",
+    "UserPrincipalName",
+    "IPAddress",
+    "ClientAppUsed",
+    "AppDisplayName",
+    "ResultType"
+  ],
+  "false_positives": [
+    "Legitimate legacy mail clients not yet migrated",
+    "Scanners or service accounts using SMTP AUTH"
+  ],
+  "source": {
+    "table": "SigninLogs",
+    "python_source": "entra_signins"
+  }
+}

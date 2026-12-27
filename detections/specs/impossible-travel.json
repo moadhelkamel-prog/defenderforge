@@ -1,0 +1,51 @@
+{
+  "id": "impossible-travel",
+  "title": "Impossible travel between successful sign-ins",
+  "description": "Two successful sign-ins for the same user from locations too far apart to travel between in the elapsed time, suggesting credential theft.",
+  "severity": "high",
+  "mitre": {
+    "tactic": "Initial Access",
+    "tactic_id": "TA0001",
+    "technique_id": "T1078",
+    "technique": "Valid Accounts"
+  },
+  "filters": [
+    {
+      "field": "ResultType",
+      "operator": "eq",
+      "value": 0
+    }
+  ],
+  "grouping": [
+    "UserPrincipalName"
+  ],
+  "aggregation": {
+    "type": "geo_speed",
+    "threshold": 900,
+    "window_minutes": null,
+    "extra": {
+      "min_distance_km": 500
+    },
+    "config_keys": {
+      "threshold": "impossible_travel_max_speed_kmh",
+      "extra.min_distance_km": "impossible_travel_min_distance_km"
+    }
+  },
+  "evidence": [
+    "TimeGenerated",
+    "UserPrincipalName",
+    "IPAddress",
+    "LocationDetails",
+    "AppDisplayName"
+  ],
+  "false_positives": [
+    "VPN/proxy egress changes",
+    "Mobile carrier NAT",
+    "Shared service accounts",
+    "Inaccurate IP geolocation"
+  ],
+  "source": {
+    "table": "SigninLogs",
+    "python_source": "entra_signins"
+  }
+}

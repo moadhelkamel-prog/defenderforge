@@ -1,0 +1,51 @@
+{
+  "id": "mfa-fatigue",
+  "title": "Possible MFA fatigue (repeated push denials/failures)",
+  "description": "Repeated MFA push failures/denials for one user in a short window, consistent with an attacker spamming approval requests until the user accepts.",
+  "severity": "high",
+  "mitre": {
+    "tactic": "Credential Access",
+    "tactic_id": "TA0006",
+    "technique_id": "T1621",
+    "technique": "Multi-Factor Authentication Request Generation"
+  },
+  "filters": [
+    {
+      "field": "ResultType",
+      "operator": "in",
+      "value": [
+        50074,
+        50076,
+        500121
+      ]
+    }
+  ],
+  "grouping": [
+    "UserPrincipalName"
+  ],
+  "aggregation": {
+    "type": "count",
+    "threshold": 5,
+    "window_minutes": 10,
+    "config_keys": {
+      "threshold": "mfa_fatigue_count",
+      "window_minutes": "mfa_fatigue_window_minutes"
+    }
+  },
+  "evidence": [
+    "TimeGenerated",
+    "UserPrincipalName",
+    "IPAddress",
+    "ResultType",
+    "AppDisplayName"
+  ],
+  "false_positives": [
+    "User repeatedly mistapping the authenticator prompt",
+    "New phone enrolment",
+    "Authenticator app issues"
+  ],
+  "source": {
+    "table": "SigninLogs",
+    "python_source": "entra_signins"
+  }
+}

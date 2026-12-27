@@ -1,0 +1,41 @@
+{
+  "id": "token-replay",
+  "title": "Same session/token seen from multiple IPs",
+  "description": "The same session/token identifier appearing from two or more distinct IPs in a short window, suggesting token theft and replay.",
+  "severity": "critical",
+  "mitre": {
+    "tactic": "Credential Access",
+    "tactic_id": "TA0006",
+    "technique_id": "T1550.001",
+    "technique": "Use Alternate Authentication Material: Application Access Token"
+  },
+  "filters": [],
+  "grouping": [
+    "SessionId"
+  ],
+  "aggregation": {
+    "type": "token_multi_ip",
+    "threshold": 2,
+    "window_minutes": 60,
+    "distinct_field": "IPAddress",
+    "config_keys": {
+      "window_minutes": "token_replay_window_minutes"
+    }
+  },
+  "evidence": [
+    "TimeGenerated",
+    "UserPrincipalName",
+    "IPAddress",
+    "SessionId",
+    "AppDisplayName"
+  ],
+  "false_positives": [
+    "VPN egress IP changing mid-session",
+    "Mobile network handover between IPs",
+    "Shared NAT pools"
+  ],
+  "source": {
+    "table": "SigninLogs",
+    "python_source": "entra_signins"
+  }
+}

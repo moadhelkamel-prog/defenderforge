@@ -1,0 +1,61 @@
+{
+  "id": "risky-signin",
+  "title": "Successful risky sign-in not remediated",
+  "description": "Successful sign-in rated medium/high risk by Entra ID Protection that was not remediated or dismissed. Severity is critical for high risk, high for medium risk in the Python engine.",
+  "severity": "critical",
+  "mitre": {
+    "tactic": "Initial Access",
+    "tactic_id": "TA0001",
+    "technique_id": "T1078",
+    "technique": "Valid Accounts"
+  },
+  "filters": [
+    {
+      "field": "ResultType",
+      "operator": "eq",
+      "value": 0
+    },
+    {
+      "field": "RiskLevelAggregated",
+      "operator": "in",
+      "value": [
+        "high",
+        "medium"
+      ]
+    },
+    {
+      "field": "RiskState",
+      "operator": "not_in",
+      "value": [
+        "remediated",
+        "dismissed"
+      ]
+    }
+  ],
+  "grouping": [
+    "UserPrincipalName"
+  ],
+  "aggregation": {
+    "type": "count",
+    "threshold": 1,
+    "window_minutes": null,
+    "config_keys": {}
+  },
+  "evidence": [
+    "TimeGenerated",
+    "UserPrincipalName",
+    "IPAddress",
+    "RiskLevelAggregated",
+    "RiskState",
+    "ConditionalAccessStatus",
+    "LocationDetails"
+  ],
+  "false_positives": [
+    "Legitimate travel or new device flagged by the risk engine",
+    "Risk remediated after the sign-in but before review"
+  ],
+  "source": {
+    "table": "SigninLogs",
+    "python_source": "entra_signins"
+  }
+}
