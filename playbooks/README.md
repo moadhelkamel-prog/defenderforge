@@ -81,12 +81,12 @@ az deployment group create \
 # NOTE: enableAccountDisable is intentionally not passed -> stays false.
 ```
 
-3. In the Azure portal, open each **API connection** the template created
+3. The workflow deploys in **Disabled** state on purpose. In the Azure portal, open each **API connection** the template created
    (`...-azuresentinel`, `...-office365`) and **authorise** it interactively.
    ARM cannot complete OAuth consent for you.
 4. Open the Logic App in the designer; verify the Sentinel trigger and the
    "Add comment to incident" action against your connector version.
-5. In Microsoft Sentinel (lab workspace): **Automation → Automation rules →
+5. Only after steps 3-4, **enable the workflow** in the portal. Then in Microsoft Sentinel (lab workspace): **Automation → Automation rules →
    Create**, trigger "When incident is created", action "Run playbook",
    select this playbook. Start with a condition that only matches your test
    analytic rule.

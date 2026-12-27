@@ -2,7 +2,7 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
   "contentVersion": "1.0.0.0",
   "metadata": {
-    "description": "DefenderForge LAB playbook: Microsoft Sentinel incident trigger -> Teams webhook placeholder -> email placeholder -> incident comment -> OPTIONAL account-disable branch that is DISABLED by default. Not deployed to a real tenant; contains no real secrets, tenant IDs, or subscription IDs. Authorise API connections interactively after deployment and verify connector actions in the designer."
+    "description": "DefenderForge LAB playbook: Microsoft Sentinel incident trigger -> Teams webhook placeholder -> email placeholder -> incident comment -> OPTIONAL account-disable branch that is DISABLED by default. The workflow itself is also deployed in Disabled state: authorise connections, verify each action, then enable it deliberately. Not deployed to a real tenant; contains no real secrets, tenant IDs, or subscription IDs. Authorise API connections interactively after deployment and verify connector actions in the designer."
   },
   "parameters": {
     "location": {
@@ -98,7 +98,7 @@
         "[resourceId('Microsoft.Web/connections', variables('office365ConnectionName'))]"
       ],
       "properties": {
-        "state": "Enabled",
+        "state": "Disabled",
         "definition": {
           "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
           "contentVersion": "1.0.0.0",
@@ -167,6 +167,14 @@
               },
               "metadata": {
                 "description": "PLACEHOLDER: posts to a Teams incoming-webhook URL supplied as a parameter. Replace with the Teams connector action if you prefer channel posts with approvals."
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
               }
             },
             "Send_Email_PLACEHOLDER": {
@@ -313,7 +321,7 @@
     },
     "nextSteps": {
       "type": "string",
-      "value": "Authorise both API connections in the portal, attach the playbook to a Sentinel automation rule in your LAB workspace, and keep enableAccountDisable=false. See playbooks/README.md."
+      "value": "Authorise both API connections in the portal, verify each action in the designer, THEN enable the workflow (it deploys Disabled), attach it to a Sentinel automation rule in your LAB workspace, and keep enableAccountDisable=false. See playbooks/README.md."
     }
   }
 }
