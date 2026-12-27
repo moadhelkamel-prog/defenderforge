@@ -280,14 +280,15 @@ class TerraformTest(unittest.TestCase):
 
     def test_terraform_hardening_settings(self):
         main = read("terraform", "main.tf")
-        for needle in ("enable_rbac_authorization = true",
-                       "purge_protection_enabled   = true",
-                       "allow_nested_items_to_be_public = false",
-                       'min_tls_version                 = "TLS1_2"',
-                       "https_traffic_only_enabled      = true",
-                       "shared_access_key_enabled       = false",
-                       "public_network_access_enabled   = false"):
-            self.assertIn(needle, main)
+        import re
+        for needle in (r"enable_rbac_authorization\s*=\s*true",
+                       r"purge_protection_enabled\s*=\s*true",
+                       r"allow_nested_items_to_be_public\s*=\s*false",
+                       r'min_tls_version\s*=\s*"TLS1_2"',
+                       r"https_traffic_only_enabled\s*=\s*true",
+                       r"shared_access_key_enabled\s*=\s*false",
+                       r"public_network_access_enabled\s*=\s*false"):
+            self.assertRegex(main, needle)
 
     def test_terraform_no_hardcoded_guids(self):
         for name in ("main.tf", "variables.tf", "outputs.tf", "versions.tf"):

@@ -182,7 +182,7 @@ class TestIncidents(unittest.TestCase):
         db = DefenderDB(":memory:")
         _, detections = seed_demo(db)
         incidents, stats = build_incidents(detections, suppressions=rules)
-        self.assertEqual(stats["suppressed"], 2)  # both grace legacy-auth
+        self.assertEqual(stats["suppressed"], 1)  # grace legacy-auth aggregated to one event
         self.assertTrue(incidents)
         db.close()
 
@@ -244,7 +244,7 @@ class TestHygieneAndPages(unittest.TestCase):
         text = (ROOT / ".github/dependabot.yml").read_text()
         self.assertIn("package-ecosystem: pip", text)
         self.assertIn("package-ecosystem: github-actions", text)
-        self.assertEqual(text.count("interval: weekly"), 2)
+        self.assertEqual(text.count("interval: weekly"), 4)  # pip, actions, docker, terraform
 
     def test_pre_commit_config(self):
         text = (ROOT / ".pre-commit-config.yaml").read_text()

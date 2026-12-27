@@ -92,9 +92,11 @@ class TestBruteForce(unittest.TestCase):
         events = [ev(i, ip="198.51.100.60", error=50126) for i in range(7)]
         self.assertNotIn("brute-force", rules(events))
 
-    def test_negative_different_ips(self):
+    def test_distributed_different_ips_detected(self):
+        # Audit upgrade: per-user distributed aggregation catches IP
+        # rotation that previously evaded per-IP grouping.
         events = [ev(i, ip=f"198.51.100.{60 + i}", error=50126) for i in range(9)]
-        self.assertNotIn("brute-force", rules(events))
+        self.assertIn("brute-force", rules(events))
 
 
 class TestLegacyAuth(unittest.TestCase):

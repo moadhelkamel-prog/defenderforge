@@ -56,23 +56,22 @@ class TestMutationSuite(unittest.TestCase):
                 cell(self.report, scenario.id, "slow-down")["detected"],
                 scenario.id)
 
-    def test_distributed_sources_evade_per_ip_rules_only(self):
-        # Per-IP grouping (brute-force, spray) is defeated; per-account
-        # grouping (MFA fatigue) and travel survive.
-        self.assertFalse(cell(self.report, "brute-force-burst",
-                              "distributed-sources")["detected"])
-        self.assertFalse(cell(self.report, "password-spray",
-                              "distributed-sources")["detected"])
+    def test_distributed_sources_now_detected_by_aggregation(self):
+        # Audit upgrade: distributed aggregation catches rotation.
+        self.assertTrue(cell(self.report, "brute-force-burst",
+                             "distributed-sources")["detected"])
+        self.assertTrue(cell(self.report, "password-spray",
+                             "distributed-sources")["detected"])
         self.assertTrue(cell(self.report, "mfa-fatigue",
                              "distributed-sources")["detected"])
         self.assertTrue(cell(self.report, "impossible-travel",
                              "distributed-sources")["detected"])
 
-    def test_ip_rotation_evades_per_ip_rules_only(self):
-        self.assertFalse(cell(self.report, "brute-force-burst",
-                              "ip-rotation")["detected"])
-        self.assertFalse(cell(self.report, "password-spray",
-                              "ip-rotation")["detected"])
+    def test_ip_rotation_now_detected_by_aggregation(self):
+        self.assertTrue(cell(self.report, "brute-force-burst",
+                             "ip-rotation")["detected"])
+        self.assertTrue(cell(self.report, "password-spray",
+                             "ip-rotation")["detected"])
         self.assertTrue(cell(self.report, "mfa-fatigue",
                              "ip-rotation")["detected"])
 
@@ -99,15 +98,15 @@ class TestMutationSuite(unittest.TestCase):
     def test_resilience_score_math(self):
         res = self.report["resilience"]
         self.assertEqual(res["per_scenario"]["brute-force-burst"]["score"],
-                         round(2 / 6, 4))
+                         round(4 / 6, 4))
         self.assertEqual(res["per_scenario"]["mfa-fatigue"]["score"],
                          round(4 / 6, 4))
         self.assertEqual(res["per_detection"]["password-spray"]
-                         ["detected_variants"], 2)
+                         ["detected_variants"], 4)
         self.assertEqual(res["per_detection"]["impossible-travel"]
                          ["total_variants"], 6)
-        self.assertEqual(res["overall_score"], 0.5)
-        self.assertEqual(res["detected_variant_cells"], 12)
+        self.assertEqual(res["overall_score"], round(16 / 24, 4))
+        self.assertEqual(res["detected_variant_cells"], 16)
         self.assertEqual(res["total_variant_cells"], 24)
 
     def test_score_formula_recomputed_from_results(self):
@@ -142,7 +141,7 @@ class TestMutationSuite(unittest.TestCase):
     def test_render_text_contains_scores_and_synthetic_label(self):
         text = render_text(self.report)
         self.assertIn("Synthetic lab measurement", text)
-        self.assertIn("Overall resilience: 50%", text)
+        self.assertIn("Overall resilience: 67%", text)
         self.assertIn("brute-force", text)
         self.assertIn("EVADED", text)
         self.assertIn("DETECTED", text)
@@ -151,7 +150,7 @@ class TestMutationSuite(unittest.TestCase):
         md = render_markdown(self.report)
         self.assertIn("Synthetic lab measurement", md)
         self.assertIn("| brute-force-burst | slow-down |", md)
-        self.assertIn("**Overall resilience: 50%**", md)
+        self.assertIn("**Overall resilience: 67%**", md)
         self.assertIn("Not real-world detection efficacy", md)
 
     def test_cli_mutate_json_parses(self):
@@ -161,7 +160,7 @@ class TestMutationSuite(unittest.TestCase):
         self.assertEqual(rc, 0)
         payload = json.loads(buf.getvalue())
         self.assertEqual(payload["seed"], 42)
-        self.assertEqual(payload["resilience"]["overall_score"], 0.5)
+        self.assertEqual(payload["resilience"]["overall_score"], round(16 / 24, 4))
         self.assertEqual(len(payload["results"]), 24)
 
     def test_cli_mutate_text_and_md(self):

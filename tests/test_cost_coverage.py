@@ -95,16 +95,16 @@ class CoverageMathTests(unittest.TestCase):
         self.assertEqual(self.report.spec_detections, 8)
         self.assertEqual(self.report.curated_detections, 12)
 
-    def test_specs_only_cover_two_tactics(self):
+    def test_specs_only_cover_three_tactics(self):
         report = compute_coverage(self.specs, curated=[])
-        self.assertEqual(report.covered_tactics, 2)
+        self.assertEqual(report.covered_tactics, 3)
         covered = {e.tactic for e in report.per_tactic if e.detection_count}
-        self.assertEqual(covered, {"Initial Access", "Credential Access"})
+        self.assertEqual(covered, {"Initial Access", "Credential Access", "Defense Evasion"})  # T1550 -> TA0005
 
     def test_per_tactic_counts_and_techniques(self):
         by_id = {e.tactic_id: e for e in self.report.per_tactic}
         cred = by_id["TA0006"]
-        self.assertEqual(cred.detection_count, 9)  # 5 specs + 4 curated KQL
+        self.assertEqual(cred.detection_count, 8)  # 4 specs + 4 curated KQL
         self.assertIn("T1110.003", cred.techniques)
         self.assertIn("T1621", cred.techniques)
         self.assertEqual(by_id["TA0001"].detection_count, 4)  # 3 specs + 1 curated
