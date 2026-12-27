@@ -9,7 +9,7 @@ the same logic as twelve Sentinel KQL analytics rules and Sigma rules. Around
 that I built the platform: Bicep and Terraform for Log Analytics, Sentinel,
 Key Vault and Storage with secure defaults, Azure Policy guardrails, a Logic
 Apps SOAR playbook, and read-only PowerShell Graph hunting scripts. It's a lab
-with synthetic data, 232 automated tests, and honest limitations
+with synthetic data, 241 automated tests, and honest limitations
 documented — built to understand how Microsoft's security stack fits together,
 not just to use one console."
 
@@ -19,7 +19,7 @@ not just to use one console."
 bout : analyse des journaux Entra ID avec huit détections mappées MITRE,
 douze requêtes KQL pour Sentinel, règles Sigma, infrastructure Bicep et
 Terraform durcie, Azure Policy, playbook SOAR Logic Apps et scripts
-PowerShell Graph en lecture seule. Données synthétiques, 232 tests,
+PowerShell Graph en lecture seule. Données synthétiques, 241 tests,
 limites assumées et documentées. »
 
 ## Likely questions
