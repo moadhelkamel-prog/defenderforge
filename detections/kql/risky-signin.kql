@@ -1,0 +1,27 @@
+// GENERATED from detections/specs/risky-signin.json — do not edit manually.
+// Regenerate with: python -m defenderforge compile
+// Name: Successful risky sign-in not remediated
+// Description: Successful sign-in rated medium/high risk by Entra ID Protection that was not remediated or dismissed. Severity is critical for high risk, high for medium risk in the Python engine.
+// MITRE ATT&CK: Initial Access (TA0001) - T1078 Valid Accounts
+// Severity: Critical
+// Required tables/connectors: SigninLogs (Microsoft Entra ID connector)
+// False positives / tuning notes: Legitimate travel or new device flagged by the risk engine; Risk remediated after the sign-in but before review.
+// NOTE: generated query — validate columns/thresholds in your tenant before use.
+
+let Lookback = 1d;
+let Threshold = 1;
+SigninLogs
+| where TimeGenerated > ago(Lookback)
+| where ResultType == 0
+| where RiskLevelAggregated in ("high", "medium")
+| where RiskState !in ("remediated", "dismissed")
+| project TimeGenerated, UserPrincipalName, IPAddress, RiskLevelAggregated, RiskState, ConditionalAccessStatus, LocationDetails,
+          Account = UserPrincipalName,
+          Threshold,
+          RuleId = "risky-signin",
+          Severity = "Critical",
+          MitreTactic = "TA0001 Initial Access",
+          MitreTechniqueId = "T1078",
+          MitreTechnique = "Valid Accounts",
+          Description = "Successful risky sign-in not remediated"
+| sort by TimeGenerated desc

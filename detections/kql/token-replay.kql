@@ -1,0 +1,39 @@
+// GENERATED from detections/specs/token-replay.json — do not edit manually.
+// Regenerate with: python -m defenderforge compile
+// Name: Same session/token seen from multiple IPs
+// Description: The same session/token identifier appearing from two or more distinct IPs in a short window, suggesting token theft and replay.
+// MITRE ATT&CK: Credential Access (TA0006) - T1550.001 Use Alternate Authentication Material: Application Access Token
+// Severity: Critical
+// Required tables/connectors: SigninLogs (Microsoft Entra ID connector)
+// False positives / tuning notes: VPN egress IP changing mid-session; Mobile network handover between IPs; Shared NAT pools.
+// NOTE: generated query — validate columns/thresholds in your tenant before use.
+
+let Lookback = 1d;
+let Threshold = 2;
+let WindowMinutes = 60;
+let Window = WindowMinutes * 1m;
+SigninLogs
+| where TimeGenerated > ago(Lookback)
+| summarize AttemptsPerDistinct = count() by SessionId, IPAddress, bin(TimeGenerated, Window)
+| summarize DistinctCount = dcount(IPAddress),
+            EventCount = sum(AttemptsPerDistinct),
+            MaxPerDistinct = max(AttemptsPerDistinct),
+            DistinctValues = make_set(IPAddress, 25)
+        by SessionId, TimeGenerated
+| where DistinctCount >= Threshold
+| project TimeGenerated,
+          Account = "",
+          IPAddress = tostring(DistinctValues[0]),
+          EventCount,
+          DistinctCount,
+          DistinctValues,
+          Threshold,
+          WindowMinutes,
+          RuleId = "token-replay",
+          Severity = "Critical",
+          MitreTactic = "TA0006 Credential Access",
+          MitreTechniqueId = "T1550.001",
+          MitreTechnique = "Use Alternate Authentication Material: Application Access Token",
+          Description = strcat("Same session/token seen from multiple IPs (", DistinctCount,
+                               " distinct values in ", WindowMinutes, " min)")
+| sort by TimeGenerated desc

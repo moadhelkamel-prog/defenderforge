@@ -1,0 +1,25 @@
+// GENERATED from detections/specs/legacy-auth.json — do not edit manually.
+// Regenerate with: python -m defenderforge compile
+// Name: Legacy authentication protocol used
+// Description: Sign-in using a legacy protocol (IMAP/POP3/SMTP/Exchange ActiveSync) that cannot enforce MFA and should be blocked by Conditional Access. Severity is medium on success, low on failure in the Python engine.
+// MITRE ATT&CK: Initial Access (TA0001) - T1078 Valid Accounts
+// Severity: Medium
+// Required tables/connectors: SigninLogs (Microsoft Entra ID connector)
+// False positives / tuning notes: Legitimate legacy mail clients not yet migrated; Scanners or service accounts using SMTP AUTH.
+// NOTE: generated query — validate columns/thresholds in your tenant before use.
+
+let Lookback = 1d;
+let Threshold = 1;
+SigninLogs
+| where TimeGenerated > ago(Lookback)
+| where ClientAppUsed in ("IMAP", "POP3", "SMTP", "Authenticated SMTP", "Exchange ActiveSync", "Other clients")
+| project TimeGenerated, UserPrincipalName, IPAddress, ClientAppUsed, AppDisplayName, ResultType,
+          Account = UserPrincipalName,
+          Threshold,
+          RuleId = "legacy-auth",
+          Severity = "Medium",
+          MitreTactic = "TA0001 Initial Access",
+          MitreTechniqueId = "T1078",
+          MitreTechnique = "Valid Accounts",
+          Description = "Legacy authentication protocol used"
+| sort by TimeGenerated desc

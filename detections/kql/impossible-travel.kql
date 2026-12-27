@@ -1,0 +1,47 @@
+// GENERATED from detections/specs/impossible-travel.json — do not edit manually.
+// Regenerate with: python -m defenderforge compile
+// Name: Impossible travel between successful sign-ins
+// Description: Two successful sign-ins for the same user from locations too far apart to travel between in the elapsed time, suggesting credential theft.
+// MITRE ATT&CK: Initial Access (TA0001) - T1078 Valid Accounts
+// Severity: High
+// Required tables/connectors: SigninLogs (Microsoft Entra ID connector)
+// False positives / tuning notes: VPN/proxy egress changes; Mobile carrier NAT; Shared service accounts; Inaccurate IP geolocation.
+// NOTE: generated query — validate columns/thresholds in your tenant before use.
+
+let Lookback = 1d;
+let Threshold = 900;
+let MinDistanceKm = 500;
+SigninLogs
+| where TimeGenerated > ago(Lookback)
+| where ResultType == 0
+| extend Latitude = todouble(LocationDetails.geoCoordinates.latitude),
+         Longitude = todouble(LocationDetails.geoCoordinates.longitude),
+         City = tostring(LocationDetails.city),
+         Country = tostring(LocationDetails.countryOrRegion)
+| where isnotempty(Latitude) and isnotempty(Longitude)
+| sort by UserPrincipalName asc, TimeGenerated asc
+| extend PrevTime = prev(TimeGenerated), PrevUser = prev(UserPrincipalName),
+         PrevIP = prev(IPAddress), PrevLat = prev(Latitude),
+         PrevLon = prev(Longitude), PrevCity = prev(City),
+         PrevCountry = prev(Country)
+| where UserPrincipalName == PrevUser and isnotempty(PrevTime)
+| extend ElapsedHours = datetime_diff('second', TimeGenerated, PrevTime) / 3600.0,
+         DistanceKm = geo_distance_2points(Longitude, Latitude, PrevLon, PrevLat) / 1000.0
+| where ElapsedHours > 0
+| extend SpeedKmh = DistanceKm / ElapsedHours
+| where DistanceKm > MinDistanceKm and SpeedKmh > Threshold
+| project TimeGenerated,
+          Account = UserPrincipalName,
+          IPAddress,
+          PreviousIPAddress = PrevIP,
+          DistanceKm = round(DistanceKm, 1),
+          SpeedKmh = round(SpeedKmh, 1),
+          RuleId = "impossible-travel",
+          Severity = "High",
+          MitreTactic = "TA0001 Initial Access",
+          MitreTechniqueId = "T1078",
+          MitreTechnique = "Valid Accounts",
+          Description = strcat("Impossible travel between successful sign-ins: ", UserPrincipalName,
+                               " travelled ", round(DistanceKm, 0), " km at ",
+                               round(SpeedKmh, 0), " km/h")
+| sort by TimeGenerated desc

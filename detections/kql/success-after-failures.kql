@@ -1,0 +1,45 @@
+// GENERATED from detections/specs/success-after-failures.json — do not edit manually.
+// Regenerate with: python -m defenderforge compile
+// Name: Successful sign-in after repeated failures
+// Description: A successful sign-in preceded by many failures for the same user in a short window; verify it was the legitimate user and not a guessed password.
+// MITRE ATT&CK: Credential Access (TA0006) - T1110 Brute Force
+// Severity: High
+// Required tables/connectors: SigninLogs (Microsoft Entra ID connector)
+// False positives / tuning notes: User finally remembering the correct password; Password change propagating across devices.
+// NOTE: generated query — validate columns/thresholds in your tenant before use.
+
+let Lookback = 1d;
+let Threshold = 5;
+let WindowMinutes = 30;
+let Window = WindowMinutes * 1m;
+SigninLogs
+| where TimeGenerated > ago(Lookback)
+| where ResultType != 0
+| summarize FailureCount = count(),
+            FirstFailure = min(TimeGenerated),
+            LastFailure = max(TimeGenerated),
+            FailureIPs = make_set(IPAddress, 10)
+        by UserPrincipalName, bin(TimeGenerated, Window)
+| where FailureCount >= Threshold
+| join kind=inner (
+    SigninLogs
+    | where TimeGenerated > ago(Lookback) and ResultType == 0
+    | project SuccessTime = TimeGenerated, UserPrincipalName, SuccessIP = IPAddress
+  ) on UserPrincipalName
+| where SuccessTime > LastFailure and SuccessTime - FirstFailure <= Window
+| project TimeGenerated = SuccessTime,
+          Account = UserPrincipalName,
+          IPAddress = SuccessIP,
+          EventCount = FailureCount,
+          FailureIPs,
+          Threshold,
+          WindowMinutes,
+          RuleId = "success-after-failures",
+          Severity = "High",
+          MitreTactic = "TA0006 Credential Access",
+          MitreTechniqueId = "T1110",
+          MitreTechnique = "Brute Force",
+          Description = strcat("Successful sign-in after repeated failures: ", FailureCount,
+                               " failures before a success within ",
+                               WindowMinutes, " min")
+| sort by TimeGenerated desc
