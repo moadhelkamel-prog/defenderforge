@@ -4,8 +4,8 @@
   "description": "The same session/token identifier appearing from two or more distinct IPs in a short window, suggesting token theft and replay.",
   "severity": "critical",
   "mitre": {
-    "tactic": "Credential Access",
-    "tactic_id": "TA0006",
+    "tactic": "Defense Evasion",
+    "tactic_id": "TA0005",
     "technique_id": "T1550.001",
     "technique": "Use Alternate Authentication Material: Application Access Token"
   },
