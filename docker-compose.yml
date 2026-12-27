@@ -1,0 +1,8 @@
+services:
+  defenderforge:
+    build: .
+    ports:
+      - "8080:8080"
+    # Serves the synthetic demo dataset (in memory). No secrets, no Azure
+    # connection — this is a local lab container.
+    command: ["python", "-m", "defenderforge", "demo", "--memory", "--serve", "--host", "0.0.0.0", "--port", "8080"]

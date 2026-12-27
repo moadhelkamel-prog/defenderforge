@@ -1,0 +1,12 @@
+# Pre-commit hooks (config only). Installing/running them downloads the
+# hook environments from the network: `pip install pre-commit` then
+# `pre-commit install`. Nothing here runs in CI by default.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-json
+      - id: check-yaml
+      - id: check-merge-conflict

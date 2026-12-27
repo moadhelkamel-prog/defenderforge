@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "defenderforge"
+version = "1.0.0"
+readme = "README.md"
+description = "Microsoft-focused security lab: Entra ID sign-in detections mapped to MITRE ATT&CK (stdlib only, synthetic demo data)"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+defenderforge = "defenderforge.cli:main"
+
+[tool.setuptools]
+packages = ["defenderforge"]
+
+[tool.setuptools.package-data]
+defenderforge = ["generated_rules.json"]
