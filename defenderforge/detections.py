@@ -39,6 +39,20 @@ class DetectionConfig:
     token_replay_window_minutes: int = 60
     success_after_failures_count: int = 5
     success_after_failures_window_minutes: int = 30
+    # Legacy-auth is aggregated per user+client+IP over this window so a
+    # success and a failure minutes apart produce ONE detection event
+    # (with attempts/successes in evidence), not duplicate rows.
+    legacy_auth_window_minutes: int = 60
+    # Distributed variants (added after mutation testing showed per-IP
+    # grouping evaded by IP rotation): same rule, tenant/user-wide
+    # aggregation with a higher bar to limit false positives.
+    password_spray_distributed_distinct_users: int = 8
+    password_spray_distributed_min_ips: int = 3
+
+    def __post_init__(self):
+        for name, value in vars(self).items():
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
+                raise ValueError(f"DetectionConfig.{name} must be a positive number, got {value!r}")
 
 
 def _sorted(events: Iterable[SignInEvent]) -> list[SignInEvent]:
@@ -216,6 +230,40 @@ def detect_password_spray(events, config: DetectionConfig) -> list[Detection]:
                 i = j
             else:
                 i += 1
+    # Distributed spray: many IPs, many users, low per-user count.
+    # Higher distinct-user bar + >=3 IPs limits false positives from
+    # ordinary tenant-wide typo noise; skipped if a single-IP spray
+    # already fired in an overlapping window (avoid double alerting).
+    failures=[e for e in _sorted(events) if e.is_failure and e.ip_address]
+    fired_windows=[d.timestamp for d in out]
+    i=0
+    while i < len(failures):
+        j=i
+        while j < len(failures) and failures[j].created_at-failures[i].created_at<=window:
+            j+=1
+        cluster=failures[i:j]
+        counts=Counter(_user_key(e) for e in cluster)
+        ips={e.ip_address for e in cluster}
+        if (len(counts)>=config.password_spray_distributed_distinct_users
+                and len(ips)>=config.password_spray_distributed_min_ips
+                and max(counts.values())<=config.password_spray_max_per_user
+                and not any(abs((t-cluster[-1].created_at).total_seconds())<=window.total_seconds() for t in fired_windows)):
+            out.append(Detection(
+                rule_id="password-spray",
+                title="Possible distributed password spray (multiple IPs)",
+                severity="high", mitre_tactic="TA0006 Credential Access",
+                mitre_technique_id="T1110.003",
+                mitre_technique_name="Brute Force: Password Spraying",
+                user="", ip=cluster[-1].ip_address, timestamp=cluster[-1].created_at,
+                evidence={"distinct_users":len(counts),"distinct_ips":len(ips),
+                          "failures":len(cluster),"window_minutes":config.password_spray_window_minutes,
+                          "targeted_users":sorted(counts),"aggregation":"distributed"},
+                description=(f"{len(ips)} IPs failed sign-ins against {len(counts)} distinct users "
+                             f"within {config.password_spray_window_minutes} minutes with a low "
+                             "per-user count — distributed password-spray pattern.")))
+            i=j
+        else:
+            i+=1
     return out
 
 
@@ -247,34 +295,85 @@ def detect_brute_force(events, config: DetectionConfig) -> list[Detection]:
                     f"within {config.brute_force_window_minutes} minutes."
                 ),
             ))
+    # Distributed brute force: same account, many IPs (IP rotation evades
+    # per-IP grouping — mutation-testing finding). Emit only when >=2 IPs
+    # contribute and no single-IP cluster already covered the burst.
+    by_user: dict[str, list[SignInEvent]] = defaultdict(list)
+    for e in _sorted(events):
+        if e.is_failure:
+            by_user[_user_key(e)].append(e)
+    covered={(d.user, d.timestamp) for d in out}
+    for user, evs in by_user.items():
+        for cluster in _window_clusters(evs, window, config.brute_force_count):
+            ips=sorted({e.ip_address for e in cluster if e.ip_address})
+            if len(ips)<2 or (user, cluster[-1].created_at) in covered:
+                continue
+            if any(d.user==user and abs((d.timestamp-cluster[-1].created_at).total_seconds())<=window.total_seconds() for d in out):
+                continue
+            out.append(Detection(
+                rule_id="brute-force",
+                title="Distributed brute-force failures for one account (multiple IPs)",
+                severity="high", mitre_tactic="TA0006 Credential Access",
+                mitre_technique_id="T1110.001",
+                mitre_technique_name="Brute Force: Password Guessing",
+                user=user, ip=cluster[-1].ip_address, timestamp=cluster[-1].created_at,
+                evidence={"failures":len(cluster),"distinct_ips":len(ips),"ips":ips,
+                          "window_minutes":config.brute_force_window_minutes,
+                          "aggregation":"distributed",
+                          "error_codes":sorted({e.error_code for e in cluster if e.error_code})},
+                description=(f"{len(cluster)} failed sign-ins for {user} from {len(ips)} distinct IPs "
+                             f"within {config.brute_force_window_minutes} minutes — distributed "
+                             "password guessing (per-IP thresholds evaded by rotation).")))
     return out
 
 
 # 5 ---------------------------------------------------------------------
 def detect_legacy_auth(events, config: DetectionConfig) -> list[Detection]:
-    out = []
+    """One detection per user+IP per window (not per event).
+
+    A success and a failure minutes apart are one finding with
+    attempts/successes/failures in evidence — this fixes duplicate
+    legacy-auth rows (the demo previously showed 9 events from 8 rules).
+    Severity: medium if any attempt succeeded, low if all failed.
+    """
+    groups: dict[tuple, list[SignInEvent]] = defaultdict(list)
     for e in _sorted(events):
         if e.client_app.strip().lower() in LEGACY_CLIENT_APPS:
+            groups[(_user_key(e), e.ip_address)].append(e)
+    out = []
+    window = timedelta(minutes=config.legacy_auth_window_minutes)
+    for (user, ip), evs in groups.items():
+        i = 0
+        while i < len(evs):
+            j = i
+            while j < len(evs) and evs[j].created_at - evs[i].created_at <= window:
+                j += 1
+            cluster = evs[i:j]
+            successes = sum(1 for e in cluster if e.is_success)
+            first = cluster[0]
             out.append(Detection(
                 rule_id="legacy-auth",
-                title=f"Legacy authentication protocol used ({e.client_app})",
-                severity="medium" if e.is_success else "low",
+                title=f"Legacy authentication protocol used ({first.client_app})",
+                severity="medium" if successes else "low",
                 mitre_tactic="TA0001 Initial Access",
                 mitre_technique_id="T1078",
                 mitre_technique_name="Valid Accounts",
-                user=e.user, ip=e.ip_address, timestamp=e.created_at,
+                user=first.user, ip=ip, timestamp=cluster[-1].created_at,
                 evidence={
-                    "client_app": e.client_app,
-                    "success": e.is_success,
-                    "app": e.app_display_name,
+                    "client_app": first.client_app, "client_apps": sorted({e.client_app for e in cluster}), "attempts": len(cluster),
+                    "successes": successes, "failures": len(cluster) - successes,
+                    "window_minutes": config.legacy_auth_window_minutes,
+                    "app": first.app_display_name,
                     "note": "Legacy protocols (IMAP/POP3/SMTP/EAS) cannot enforce MFA.",
                 },
                 description=(
-                    f"{e.user} used legacy protocol {e.client_app} "
-                    f"({'successful' if e.is_success else 'attempted'} sign-in); "
-                    "legacy auth bypasses MFA and should be blocked by Conditional Access."
+                    f"{first.user} used legacy protocol {first.client_app} "
+                    f"{len(cluster)} time(s) ({successes} successful) within "
+                    f"{config.legacy_auth_window_minutes} minutes; legacy auth "
+                    "bypasses MFA and should be blocked by Conditional Access."
                 ),
             ))
+            i = j
     return out
 
 
@@ -327,7 +426,7 @@ def detect_token_replay(events, config: DetectionConfig) -> list[Detection]:
                     rule_id="token-replay",
                     title="Same session/token seen from multiple IPs",
                     severity="critical",
-                    mitre_tactic="TA0006 Credential Access",
+                    mitre_tactic="TA0005 Defense Evasion",
                     mitre_technique_id="T1550.001",
                     mitre_technique_name="Use Alternate Authentication Material: Application Access Token",
                     user=last.user, ip=last.ip_address, timestamp=last.created_at,
@@ -357,12 +456,18 @@ def detect_success_after_failures(events, config: DetectionConfig) -> list[Detec
     out = []
     window = timedelta(minutes=config.success_after_failures_window_minutes)
     for user, evs in by_user.items():
+        last_emitted_failure_time = None
         for idx, e in enumerate(evs):
             if not e.is_success:
                 continue
             prior = [p for p in evs[:idx]
                      if p.is_failure and e.created_at - p.created_at <= window]
+            # Dedup: consecutive successes after the same failure burst
+            # are one finding, unless new failures occurred since.
+            if prior and last_emitted_failure_time is not None and prior[-1].created_at <= last_emitted_failure_time:
+                continue
             if len(prior) >= config.success_after_failures_count:
+                last_emitted_failure_time = prior[-1].created_at
                 out.append(Detection(
                     rule_id="success-after-failures",
                     title="Successful sign-in after repeated failures",

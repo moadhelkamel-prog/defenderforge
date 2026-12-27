@@ -153,8 +153,8 @@
         "token_replay_window_minutes": 60
       },
       "mitre": {
-        "tactic": "Credential Access",
-        "tactic_id": "TA0006",
+        "tactic": "Defense Evasion",
+        "tactic_id": "TA0005",
         "technique": "Use Alternate Authentication Material: Application Access Token",
         "technique_id": "T1550.001"
       },

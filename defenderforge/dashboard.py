@@ -335,6 +335,9 @@ def make_handler(db: DefenderDB):
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
             self.wfile.write(body)
 
@@ -362,8 +365,14 @@ def make_handler(db: DefenderDB):
                 self._send(200, json.dumps(db.stats()).encode(), "application/json")
             elif parsed.path == "/api/detections":
                 severity = (query.get("severity") or [None])[0]
+                if severity and severity not in ("critical", "high", "medium", "low"):
+                    self._send(400, b'{"error": "severity must be critical|high|medium|low"}', "application/json")
+                    return
                 rule_id = (query.get("rule_id") or [None])[0]
+                user = (query.get("user") or [None])[0]
                 dets = db.query_detections(severity=severity, rule_id=rule_id)
+                if user:
+                    dets = [d for d in dets if user.lower() in d.user.lower()]
                 payload = [d.to_dict() for d in dets]
                 self._send(200, json.dumps(payload).encode(), "application/json")
             elif parsed.path == "/health":

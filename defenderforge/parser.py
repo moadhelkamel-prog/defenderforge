@@ -39,10 +39,17 @@ def _as_float(value: Any):
 
 
 def _as_int(value: Any):
+    if isinstance(value, bool):  # bool is an int subclass; never an error code
+        return None
     try:
         return int(value) if value is not None else None
     except (TypeError, ValueError):
         return None
+
+
+def _as_coord(value: Any, lo: float, hi: float):
+    v = _as_float(value)
+    return v if v is not None and lo <= v <= hi else None
 
 
 def parse_event(obj: Any) -> SignInEvent:
@@ -60,11 +67,11 @@ def parse_event(obj: Any) -> SignInEvent:
         created_at=parse_timestamp(obj.get("createdDateTime")),
         user_principal_name=str(obj.get("userPrincipalName") or ""),
         user_display_name=str(obj.get("userDisplayName") or ""),
-        ip_address=str(obj.get("ipAddress") or ""),
+        ip_address=str(obj.get("ipAddress") or "").strip(),
         city=str(location.get("city") or ""),
         country=str(location.get("countryOrRegion") or ""),
-        latitude=_as_float(geo.get("latitude")),
-        longitude=_as_float(geo.get("longitude")),
+        latitude=_as_coord(geo.get("latitude"), -90.0, 90.0),
+        longitude=_as_coord(geo.get("longitude"), -180.0, 180.0),
         error_code=_as_int(status.get("errorCode")),
         failure_reason=str(status.get("failureReason") or ""),
         client_app=str(obj.get("clientAppUsed") or ""),
