@@ -62,7 +62,21 @@ try {
     if (-not $context) {
         Write-Verbose 'No Microsoft Graph session found; connecting with AuditLog.Read.All (read-only).'
         Connect-MgGraph -Scopes 'AuditLog.Read.All' -NoWelcome
+        $context = Get-MgContext
     }
+    elseif ($context.Scopes -notcontains 'AuditLog.Read.All') {
+        # Do not silently run under whatever session happens to exist:
+        # request the one read-only scope this script needs.
+        Write-Verbose 'Existing Microsoft Graph session lacks AuditLog.Read.All; connecting with that read-only scope.'
+        Connect-MgGraph -Scopes 'AuditLog.Read.All' -NoWelcome
+        $context = Get-MgContext
+    }
+    # Least-privilege audit: flag (never use) any write scopes on the session.
+    $writeScopes = @($context.Scopes | Where-Object { $_ -match 'ReadWrite|\.Write|FullControl' })
+    if ($writeScopes.Count -gt 0) {
+        Write-Warning "Existing Graph session holds write scope(s) ($($writeScopes -join ', ')). This script is read-only and will not use them; consider Disconnect-MgGraph, then rerun so it reconnects with AuditLog.Read.All only."
+    }
+    Write-Verbose "Audit: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')) account=$($context.Account) tenant=$($context.TenantId) scopes=$($context.Scopes -join ',')"
 
     $since = (Get-Date).ToUniversalTime().AddDays(-$Days).ToString('yyyy-MM-ddTHH:mm:ssZ')
     # Graph filter support on signIns is limited; filter by date + risk level
@@ -70,12 +84,15 @@ try {
     $filter = "createdDateTime ge $since and (riskLevelAggregated eq 'high' or riskState eq 'atRisk')"
 
     Write-Verbose "Querying sign-ins since $since with filter: $filter"
-    $signIns = Get-MgAuditLogSignIn -Filter $filter -Top $Top -Property @(
+    $signIns = @(Get-MgAuditLogSignIn -Filter $filter -Top $Top -Property @(
         'createdDateTime', 'userPrincipalName', 'userDisplayName', 'ipAddress',
         'appDisplayName', 'clientAppUsed', 'riskLevelAggregated',
         'riskLevelDuringSignIn', 'riskState', 'riskDetail',
         'conditionalAccessStatus', 'status', 'location'
-    )
+    ))
+    if ($signIns.Count -ge $Top) {
+        Write-Warning "Fetched $($signIns.Count) sign-in(s), hitting -Top $Top: results may be truncated. Shorten -Days or use Sentinel/KQL for full coverage."
+    }
 
     $results = foreach ($signIn in $signIns) {
         $succeeded = ($signIn.Status.ErrorCode -eq 0)

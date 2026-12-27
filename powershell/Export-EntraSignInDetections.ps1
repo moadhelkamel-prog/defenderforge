@@ -33,6 +33,10 @@
 .PARAMETER Format
     Csv or Json. Default Csv.
 
+.PARAMETER Force
+    Overwrite OutputPath if it already exists. Without -Force the script
+    refuses, so a previous sensitive export is never silently replaced.
+
 .PARAMETER FailureThreshold
     Failures per user in the window before a RepeatedFailures row is emitted.
     Default 10.
@@ -72,7 +76,10 @@ param(
 
     [Parameter()]
     [ValidateRange(2, 1000)]
-    [int]$FailureThreshold = 10
+    [int]$FailureThreshold = 10,
+
+    [Parameter()]
+    [switch]$Force
 )
 
 $ErrorActionPreference = 'Stop'
@@ -92,7 +99,21 @@ try {
     if (-not $context) {
         Write-Verbose 'No Microsoft Graph session found; connecting with AuditLog.Read.All (read-only).'
         Connect-MgGraph -Scopes 'AuditLog.Read.All' -NoWelcome
+        $context = Get-MgContext
     }
+    elseif ($context.Scopes -notcontains 'AuditLog.Read.All') {
+        # Do not silently run under whatever session happens to exist:
+        # request the one read-only scope this script needs.
+        Write-Verbose 'Existing Microsoft Graph session lacks AuditLog.Read.All; connecting with that read-only scope.'
+        Connect-MgGraph -Scopes 'AuditLog.Read.All' -NoWelcome
+        $context = Get-MgContext
+    }
+    # Least-privilege audit: flag (never use) any write scopes on the session.
+    $writeScopes = @($context.Scopes | Where-Object { $_ -match 'ReadWrite|\.Write|FullControl' })
+    if ($writeScopes.Count -gt 0) {
+        Write-Warning "Existing Graph session holds write scope(s) ($($writeScopes -join ', ')). This script is read-only and will not use them; consider Disconnect-MgGraph, then rerun so it reconnects with AuditLog.Read.All only."
+    }
+    Write-Verbose "Audit: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')) account=$($context.Account) tenant=$($context.TenantId) scopes=$($context.Scopes -join ',')"
 
     $since = (Get-Date).ToUniversalTime().AddDays(-$Days).ToString('yyyy-MM-ddTHH:mm:ssZ')
     $filter = "createdDateTime ge $since"
@@ -104,6 +125,9 @@ try {
         'conditionalAccessStatus', 'status'
     ))
     Write-Verbose "Fetched $($signIns.Count) sign-in(s); classifying locally."
+    if ($signIns.Count -ge $Top) {
+        Write-Warning "Fetched $($signIns.Count) sign-in(s), hitting -Top $Top: detections may be incomplete. Shorten -Days or use Sentinel/KQL for full coverage."
+    }
 
     $detections = [System.Collections.Generic.List[object]]::new()
 
@@ -163,11 +187,25 @@ try {
         }
     }
 
+    if ((Test-Path -LiteralPath $OutputPath) -and -not $Force) {
+        throw "OutputPath '$OutputPath' already exists; pass -Force to overwrite it."
+    }
+
     $sorted = @($detections | Sort-Object -Property CreatedDateTime -Descending)
     Write-Verbose "Classified $($sorted.Count) detection row(s)."
 
     if ($Format -eq 'Json') {
-        $sorted | ConvertTo-Json -Depth 4 | Out-File -FilePath $OutputPath -Encoding utf8
+        if ($sorted.Count -eq 0) {
+            '[]' | Out-File -FilePath $OutputPath -Encoding utf8
+        }
+        else {
+            $sorted | ConvertTo-Json -Depth 4 | Out-File -FilePath $OutputPath -Encoding utf8
+        }
+    }
+    elseif ($sorted.Count -eq 0) {
+        # Export-Csv writes nothing for an empty set; emit the header instead.
+        'Detection,Severity,CreatedDateTime,UserPrincipalName,IpAddress,Detail' |
+            Out-File -FilePath $OutputPath -Encoding utf8
     }
     else {
         $sorted | Export-Csv -Path $OutputPath -NoTypeInformation -Encoding utf8

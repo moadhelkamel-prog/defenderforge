@@ -65,8 +65,13 @@ Privileged Role Administrator must grant it — do not work around that.
 Get-Help ./Get-EntraRiskySignIns.ps1 -Full
 ```
 
-Each script reuses an existing `Connect-MgGraph` session if one exists;
-otherwise it connects interactively with `AuditLog.Read.All` only.
+Each script reuses an existing `Connect-MgGraph` session **only if it already
+holds `AuditLog.Read.All`**; otherwise it connects interactively with that
+read-only scope. If the existing session also holds write scopes, the script
+warns and does not use them — disconnect and rerun for a clean least-privilege
+session. Run with `-Verbose` for an audit line (time, account, tenant, scopes)
+and a warning if the `-Top` fetch limit may have truncated results. The export
+script refuses to overwrite an existing output file unless `-Force` is passed.
 
 ## Caveats
 
