@@ -1,6 +1,7 @@
 // DefenderForge lab - hardened storage account.
 // No public blob access, TLS 1.2 minimum, HTTPS only, encryption at rest,
-// network ACLs deny by default with trusted Azure services bypass.
+// public network access disabled, network ACLs deny by default (private
+// endpoint or a deliberate temporary exception is needed for data-plane use).
 @description('Azure region for the storage account.')
 param location string
 
@@ -18,6 +19,9 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
     accessTier: 'Hot'
     allowBlobPublicAccess: false
     allowSharedKeyAccess: false
+    allowCrossTenantReplication: false
+    defaultToOAuthAuthentication: true
+    publicNetworkAccess: 'Disabled'
     minimumTlsVersion: 'TLS1_2'
     supportsHttpsTrafficOnly: true
     isHnsEnabled: false
@@ -39,6 +43,23 @@ resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
       bypass: 'AzureServices'
       ipRules: []
       virtualNetworkRules: []
+    }
+  }
+}
+
+// Blob/container soft delete (7 days, matching terraform/main.tf) so an
+// accidental or malicious delete is recoverable for a week.
+resource blobService 'Microsoft.Storage/storageAccounts/blobServices@2023-05-01' = {
+  parent: storage
+  name: 'default'
+  properties: {
+    deleteRetentionPolicy: {
+      enabled: true
+      days: 7
+    }
+    containerDeleteRetentionPolicy: {
+      enabled: true
+      days: 7
     }
   }
 }

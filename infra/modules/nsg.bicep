@@ -7,8 +7,8 @@ param location string
 @description('NSG name.')
 param nsgName string
 
-@description('Source prefix allowed to reach 443. Use a specific range in real deployments; * is a lab placeholder.')
-param allowedHttpsSourcePrefix string = '*'
+@description('Source prefix allowed to reach 443. Defaults to VirtualNetwork so attaching this NSG never exposes 443 to the internet by accident; set a specific CIDR (or * only for a deliberately public HTTPS service) explicitly.')
+param allowedHttpsSourcePrefix string = 'VirtualNetwork'
 
 resource nsg 'Microsoft.Network/networkSecurityGroups@2023-09-01' = {
   name: nsgName
@@ -18,7 +18,7 @@ resource nsg 'Microsoft.Network/networkSecurityGroups@2023-09-01' = {
       {
         name: 'AllowHttpsInbound'
         properties: {
-          description: 'Allow inbound HTTPS only.'
+          description: 'Allow inbound HTTPS only, from the configured source prefix (VirtualNetwork by default, not the internet).'
           protocol: 'Tcp'
           sourcePortRange: '*'
           destinationPortRange: '443'

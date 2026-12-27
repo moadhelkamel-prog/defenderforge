@@ -1,6 +1,7 @@
 // DefenderForge lab - hardened Key Vault.
 // RBAC authorization (no access policies), purge protection + soft delete,
-// network ACLs deny by default with trusted Azure services bypass.
+// public network access disabled, network ACLs deny by default. Reach it via
+// private endpoint, or add a deliberate temporary exception and revert it.
 @description('Azure region for the vault.')
 param location string
 
@@ -31,7 +32,7 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' = {
     enabledForDeployment: false
     enabledForDiskEncryption: false
     enabledForTemplateDeployment: false
-    publicNetworkAccess: 'Enabled'
+    publicNetworkAccess: 'Disabled'
     networkAcls: {
       defaultAction: 'Deny'
       bypass: 'AzureServices'

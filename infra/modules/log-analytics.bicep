@@ -19,8 +19,8 @@ param sku string = 'PerGB2018'
 @maxValue(730)
 param retentionInDays int = 30
 
-@description('Daily ingestion cap in GB. -1 means no cap. A cap protects a lab budget but drops data once hit.')
-param dailyQuotaGb int = -1
+@description('Daily ingestion cap in GB. Defaults to 1 to bound lab cost; -1 means no cap (0 is invalid). A cap protects a lab budget but drops data once hit.')
+param dailyQuotaGb int = 1
 
 resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   name: workspaceName
