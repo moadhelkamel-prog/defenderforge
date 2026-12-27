@@ -1,0 +1,44 @@
+name: Checkov (IaC security scan)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "45 5 * * 1"
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: checkov-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checkov:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # soft_fail while rolling out: findings are reported (SARIF -> Security
+      # tab) without blocking merges. Tightening plan: run once, triage,
+      # fix or suppress with inline "#checkov:skip=ID:reason" justifications,
+      # commit a baseline (.checkov.baseline via `checkov -d . --create-baseline`),
+      # then set soft_fail: false. See docs/security-scanning.md.
+      - name: Checkov IaC scan (Terraform, Bicep, Dockerfile, GitHub Actions)
+        uses: bridgecrewio/checkov-action@13f0728da4f4b0f911cd01a766dd929ba15d6604 # v12
+        with:
+          directory: .
+          config_file: .checkov.yaml
+          output_format: cli,sarif
+          output_file_path: console,results.sarif
+          soft_fail: true
+      - name: Upload SARIF to GitHub Security tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3
+        with:
+          sarif_file: results.sarif
