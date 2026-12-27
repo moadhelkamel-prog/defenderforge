@@ -1,0 +1,105 @@
+{
+    "properties": {
+        "description": "Denies NSG security rules that allow inbound TCP traffic to destination port 3389 (RDP) from any internet source (*, Internet, or 0.0.0.0/0). Use Azure Bastion, VPN, or just-in-time access instead. Lab policy: test in Audit mode before enforcing Deny.",
+        "displayName": "DefenderForge - Deny RDP (3389) from the internet in NSG rules",
+        "metadata": {
+            "category": "Network",
+            "source": "DefenderForge lab",
+            "version": "1.0.0"
+        },
+        "mode": "Indexed",
+        "parameters": {
+            "effect": {
+                "allowedValues": [
+                    "Deny",
+                    "Audit",
+                    "Disabled"
+                ],
+                "defaultValue": "Deny",
+                "metadata": {
+                    "description": "Deny blocks non-compliant deployments; Audit only reports them. Start with Audit.",
+                    "displayName": "Effect"
+                },
+                "type": "String"
+            },
+            "rdpPort": {
+                "defaultValue": "3389",
+                "metadata": {
+                    "description": "Destination port treated as RDP.",
+                    "displayName": "RDP port"
+                },
+                "type": "String"
+            }
+        },
+        "policyRule": {
+            "if": {
+                "allOf": [
+                    {
+                        "equals": "Microsoft.Network/networkSecurityGroups/securityRules",
+                        "field": "type"
+                    },
+                    {
+                        "equals": "Allow",
+                        "field": "Microsoft.Network/networkSecurityGroups/securityRules/access"
+                    },
+                    {
+                        "equals": "Inbound",
+                        "field": "Microsoft.Network/networkSecurityGroups/securityRules/direction"
+                    },
+                    {
+                        "anyOf": [
+                            {
+                                "equals": "Tcp",
+                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/protocol"
+                            },
+                            {
+                                "equals": "*",
+                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/protocol"
+                            }
+                        ]
+                    },
+                    {
+                        "anyOf": [
+                            {
+                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefix",
+                                "in": [
+                                    "*",
+                                    "Internet",
+                                    "0.0.0.0/0"
+                                ]
+                            },
+                            {
+                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/sourceAddressPrefixes[*]",
+                                "in": [
+                                    "*",
+                                    "Internet",
+                                    "0.0.0.0/0"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "anyOf": [
+                            {
+                                "equals": "[parameters('rdpPort')]",
+                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange"
+                            },
+                            {
+                                "equals": "*",
+                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRange"
+                            },
+                            {
+                                "equals": "[parameters('rdpPort')]",
+                                "field": "Microsoft.Network/networkSecurityGroups/securityRules/destinationPortRanges[*]"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "then": {
+                "effect": "[parameters('effect')]"
+            }
+        },
+        "policyType": "Custom"
+    }
+}

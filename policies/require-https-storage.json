@@ -1,0 +1,53 @@
+{
+    "properties": {
+        "description": "Denies storage accounts that do not enforce HTTPS-only traffic (supportsHttpsTrafficOnly) or that allow TLS versions below 1.2 (minimumTlsVersion). Lab policy: test in Audit mode before enforcing Deny.",
+        "displayName": "DefenderForge - Require HTTPS-only and TLS 1.2 on storage accounts",
+        "metadata": {
+            "category": "Storage",
+            "source": "DefenderForge lab",
+            "version": "1.0.0"
+        },
+        "mode": "Indexed",
+        "parameters": {
+            "effect": {
+                "allowedValues": [
+                    "Deny",
+                    "Audit",
+                    "Disabled"
+                ],
+                "defaultValue": "Deny",
+                "metadata": {
+                    "description": "Deny blocks non-compliant deployments; Audit only reports them. Start with Audit.",
+                    "displayName": "Effect"
+                },
+                "type": "String"
+            }
+        },
+        "policyRule": {
+            "if": {
+                "allOf": [
+                    {
+                        "equals": "Microsoft.Storage/storageAccounts",
+                        "field": "type"
+                    },
+                    {
+                        "anyOf": [
+                            {
+                                "equals": false,
+                                "field": "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly"
+                            },
+                            {
+                                "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
+                                "notEquals": "TLS1_2"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "then": {
+                "effect": "[parameters('effect')]"
+            }
+        },
+        "policyType": "Custom"
+    }
+}

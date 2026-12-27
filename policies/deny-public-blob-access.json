@@ -1,0 +1,45 @@
+{
+    "properties": {
+        "description": "Denies creation or update of storage accounts that allow public blob access (allowBlobPublicAccess = true). Prevents accidental anonymous data exposure. Lab policy: test in Audit mode before enforcing Deny.",
+        "displayName": "DefenderForge - Deny public blob access on storage accounts",
+        "metadata": {
+            "category": "Storage",
+            "source": "DefenderForge lab",
+            "version": "1.0.0"
+        },
+        "mode": "Indexed",
+        "parameters": {
+            "effect": {
+                "allowedValues": [
+                    "Deny",
+                    "Audit",
+                    "Disabled"
+                ],
+                "defaultValue": "Deny",
+                "metadata": {
+                    "description": "Deny blocks non-compliant deployments; Audit only reports them. Start with Audit.",
+                    "displayName": "Effect"
+                },
+                "type": "String"
+            }
+        },
+        "policyRule": {
+            "if": {
+                "allOf": [
+                    {
+                        "equals": "Microsoft.Storage/storageAccounts",
+                        "field": "type"
+                    },
+                    {
+                        "equals": true,
+                        "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess"
+                    }
+                ]
+            },
+            "then": {
+                "effect": "[parameters('effect')]"
+            }
+        },
+        "policyType": "Custom"
+    }
+}

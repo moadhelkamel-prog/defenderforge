@@ -1,0 +1,51 @@
+{
+    "properties": {
+        "description": "Audits Key Vaults that do not have diagnostic settings sending logs to a Log Analytics workspace, so secret-access auditing (see detections/06-keyvault-secret-access-spike.kql) cannot go blind. Audit-only by design: use DeployIfNotExists remediation separately if you want auto-configuration. Lab policy.",
+        "displayName": "DefenderForge - Audit Key Vaults without diagnostic settings to Log Analytics",
+        "metadata": {
+            "category": "Monitoring",
+            "source": "DefenderForge lab",
+            "version": "1.0.0"
+        },
+        "mode": "Indexed",
+        "parameters": {
+            "effect": {
+                "allowedValues": [
+                    "AuditIfNotExists",
+                    "Disabled"
+                ],
+                "defaultValue": "AuditIfNotExists",
+                "metadata": {
+                    "description": "AuditIfNotExists reports vaults lacking diagnostic settings; Disabled turns the policy off. No Deny: missing diagnostics should not block vault creation.",
+                    "displayName": "Effect"
+                },
+                "type": "String"
+            }
+        },
+        "policyRule": {
+            "if": {
+                "equals": "Microsoft.KeyVault/vaults",
+                "field": "type"
+            },
+            "then": {
+                "details": {
+                    "existenceCondition": {
+                        "allOf": [
+                            {
+                                "equals": true,
+                                "field": "Microsoft.Insights/diagnosticSettings/logs.enabled"
+                            },
+                            {
+                                "exists": true,
+                                "field": "Microsoft.Insights/diagnosticSettings/workspaceId"
+                            }
+                        ]
+                    },
+                    "type": "Microsoft.Insights/diagnosticSettings"
+                },
+                "effect": "[parameters('effect')]"
+            }
+        },
+        "policyType": "Custom"
+    }
+}
