@@ -1,0 +1,9 @@
+# Bandit configuration. CI runs: bandit -r defenderforge/ -ll -c .bandit.yaml
+# (-ll = report/fail on medium severity and above; low findings are triaged
+# manually and documented in docs/security-scanning.md.)
+# No checks are skipped here. Individual false positives are suppressed at
+# the call site with "# nosec BXXX - justification" so reviewers see why
+# (e.g. B310 in graph_ingest.py, where scheme+host are allowlist-validated
+# before urlopen).
+exclude_dirs:
+  - tests

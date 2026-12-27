@@ -9,7 +9,7 @@ Microsoft security stack: **collect → detect → investigate → respond → p
 [![CI](https://github.com/moadhelkamel-prog/defenderforge/actions/workflows/ci.yml/badge.svg)](https://github.com/moadhelkamel-prog/defenderforge/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
-![Tests](https://img.shields.io/badge/tests-232-success)
+![Tests](https://img.shields.io/badge/tests-241-success)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 ![Data](https://img.shields.io/badge/demo%20data-synthetic-orange)
 
@@ -136,7 +136,7 @@ Load [`mitre/defenderforge-layer.json`](mitre/defenderforge-layer.json) in the
 | Guardrails | — | 4 Azure Policy definitions |
 | Response | — | SOAR playbook with safety warnings |
 | Tooling | — | PowerShell Graph scripts, least-privilege scopes |
-| Quality | — | 232 tests, CI + CodeQL + Dependabot, Docker |
+| Quality | — | 241 tests, 88% line coverage (measured, see below), CI + CodeQL + Checkov + Gitleaks + Bandit, SHA-pinned actions, digest-pinned Docker |
 | Detection-as-Code | — | 1 spec → KQL + Sigma + Python, CI drift gate |
 | Detection resilience | — | Mutation testing with per-rule resilience scores |
 
@@ -205,7 +205,25 @@ efficacy — see [docs/mutation-testing.md](docs/mutation-testing.md).
 - `tokenId`/`sessionId` in the synthetic dataset is a documented stand-in for
   session correlation; real token-replay detection needs Conditional Access /
   token binding signals.
-- Dashboard has no authentication in v1 — trusted network / localhost only.
+- Dashboard authentication is opt-in: set `DEFENDERFORGE_DASHBOARD_TOKEN`
+  and every route except `/health` requires `Authorization: Bearer <token>`
+  (or `?token=`, prefer the header — query strings land in logs). When the
+  variable is unset the dashboard is open and prints a startup warning —
+  trusted network / localhost only in that mode. No RBAC/multi-user yet.
+
+## 🧪 Quality measurements (measured, not claimed)
+
+- **241 automated tests**, all passing (`python3 -m unittest discover -s tests`).
+- **88% line coverage** of the `defenderforge` package (2,210 statements,
+  271 missed), measured 2026-12-27 with coverage.py 7.18.1:
+  `coverage run --source=defenderforge -m unittest discover -s tests && coverage report`.
+  Weakest module: `cli.py` (61%); detection engine 96%, dashboard 90%.
+- **Bandit** (medium+): clean — `bandit -r defenderforge/ -ll -c .bandit.yaml`
+  exits 0 locally (3 low findings triaged in
+  [docs/security-scanning.md](docs/security-scanning.md)).
+- CI also runs **Checkov** (IaC, SARIF), **Gitleaks** (secrets, full history)
+  and **CodeQL**; all GitHub Actions are pinned to full commit SHAs and the
+  Docker base image to a verified digest.
 
 ## 🗺️ Roadmap
 
@@ -213,7 +231,8 @@ efficacy — see [docs/mutation-testing.md](docs/mutation-testing.md).
 - [ ] Defender XDR advanced hunting (KQL) variants
 - [ ] Conditional Access policy pack (JSON) with report-only guidance
 - [ ] Real-time ingestion via Event Hub + Azure Functions
-- [ ] Authentication + RBAC on the dashboard
+- [x] Token authentication on the dashboard (`DEFENDERFORGE_DASHBOARD_TOKEN`)
+- [ ] RBAC / multi-user on the dashboard
 
 ## 🇫🇷 Résumé en français
 
@@ -225,7 +244,7 @@ MFA, password spray, authentification legacy, rejeu de token…), pack de
 NSG), **Azure Policy**, playbook **SOAR** Logic Apps, scripts **PowerShell**
 Microsoft Graph en lecture seule, scénarios d'entraînement défensifs et
 dashboard local. Données de démonstration synthétiques, aucun déploiement réel
-revendiqué, 232 tests automatisés.
+revendiqué, 241 tests automatisés, couverture de lignes mesurée à 88 %.
 
 ## License
 

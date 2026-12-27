@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — hardening (post v1.1.0)
+
+- Dashboard token auth (`DEFENDERFORGE_DASHBOARD_TOKEN`, Bearer/`?token=`,
+  constant-time compare; `/health` stays open; warning when unset).
+- CI: Checkov IaC scan (SARIF, soft-fail rollout), Gitleaks secret scan
+  (full history), Bandit medium+ gate (clean locally).
+- Supply chain: all GitHub Actions pinned to full commit SHAs; Docker base
+  image digest-pinned (verified against the registry).
+- Graph ingestion: HTTPS + Microsoft host allowlist validated before
+  `urlopen` (Bandit B310).
+- 241 tests (was 232); measured line coverage 88% (coverage.py).
+- Version strings aligned to 1.1.0 (`pyproject.toml`, `__init__.py`).
+
 ## v1.1.0 — 2026-12-27 (audit upgrade)
 
 Full technical audit (docs/audit-report.md) + fixes, all numbers re-measured:

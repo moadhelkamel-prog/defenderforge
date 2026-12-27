@@ -1,0 +1,12 @@
+# Checkov configuration — static IaC scan, no cloud account/API key needed.
+# Results stay in CI (SARIF -> GitHub Security tab); nothing is uploaded to
+# Prisma/Bridgecrew (no --bc-api-key is configured anywhere).
+framework:
+  - terraform
+  - bicep
+  - dockerfile
+  - github_actions
+compact: true
+quiet: true
+# No blanket skip-check list: suppress individual findings inline with
+# "#checkov:skip=CKV_...:reason" so the justification is reviewed in the PR.
