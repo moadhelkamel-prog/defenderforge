@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.1.0 — 2026-12-27 (audit upgrade)
+
+Full technical audit (docs/audit-report.md) + fixes, all numbers re-measured:
+
+- Legacy-auth aggregated per user+IP/window: demo is now 8 detection
+  events from 8 rules (was 9, duplicate legacy-auth rows).
+- Distributed brute-force (per-user) and password-spray (tenant-wide)
+  aggregation: mutation resilience 50% (12/24) -> 67% (16/24).
+  Slow-down and threshold-skimming still evade count-in-window rules.
+- Success-after-failures dedup + same-IP severity; DetectionConfig
+  validation; parser hardening (coordinate ranges, bool error codes).
+- 232 tests (was 215), incl. Detection-as-Code threshold-equivalence tests.
+- Screenshots and static demo regenerated from real demo data.
+- Added docs/audit-report.md and docs/defense-guide.md (PFE defense).
+
 ## v1.0.0 — 2026-12-27
 
 Initial release of DefenderForge, a Microsoft detection-engineering lab.
