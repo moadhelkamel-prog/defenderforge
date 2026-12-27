@@ -1,0 +1,26 @@
+# GENERATED from detections/specs/brute-force.json — do not edit manually.
+# Regenerate with: python -m defenderforge compile
+title: "Brute-force sign-in failures for one account"
+id: faf57fde-0e8e-5d69-bc32-b89c0ddc81b3
+status: experimental
+description: "Many failed sign-ins for one account from one IP in a short window, consistent with password guessing."
+references:
+    - https://attack.mitre.org/techniques/T1110/001/
+author: DefenderForge lab (generated)
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        userPrincipalName|exists: true
+    filter:
+        resultType: 0
+    timeframe: 15m
+    condition: (selection and not filter) | count() by userPrincipalName, ipAddress >= 8
+falsepositives:
+    - "User who forgot a recently changed password"
+    - "Stale credentials cached on a device or app"
+level: medium
+tags:
+    - attack.credential_access
+    - attack.t1110.001

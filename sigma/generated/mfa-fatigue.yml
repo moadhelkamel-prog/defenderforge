@@ -1,0 +1,28 @@
+# GENERATED from detections/specs/mfa-fatigue.json — do not edit manually.
+# Regenerate with: python -m defenderforge compile
+title: "Possible MFA fatigue (repeated push denials/failures)"
+id: 90720319-d2ce-5605-b8c7-e861679275bc
+status: experimental
+description: "Repeated MFA push failures/denials for one user in a short window, consistent with an attacker spamming approval requests until the user accepts."
+references:
+    - https://attack.mitre.org/techniques/T1621/
+author: DefenderForge lab (generated)
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        resultType:
+            - 50074
+            - 50076
+            - 500121
+    timeframe: 10m
+    condition: selection | count() by userPrincipalName >= 5
+falsepositives:
+    - "User repeatedly mistapping the authenticator prompt"
+    - "New phone enrolment"
+    - "Authenticator app issues"
+level: high
+tags:
+    - attack.credential_access
+    - attack.t1621

@@ -1,0 +1,25 @@
+# GENERATED from detections/specs/token-replay.json — do not edit manually.
+# Regenerate with: python -m defenderforge compile
+title: "Same session/token seen from multiple IPs"
+id: 41784b87-a836-595b-b229-166f252d1df3
+status: experimental
+description: "The same session/token identifier appearing from two or more distinct IPs in a short window, suggesting token theft and replay."
+references:
+    - https://attack.mitre.org/techniques/T1550/001/
+author: DefenderForge lab (generated)
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        sessionId|exists: true
+    timeframe: 60m
+    condition: selection | count(ipAddress) by sessionId >= 2
+falsepositives:
+    - "VPN egress IP changing mid-session"
+    - "Mobile network handover between IPs"
+    - "Shared NAT pools"
+level: critical
+tags:
+    - attack.credential_access
+    - attack.t1550.001

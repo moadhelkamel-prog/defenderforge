@@ -1,0 +1,29 @@
+# GENERATED from detections/specs/legacy-auth.json — do not edit manually.
+# Regenerate with: python -m defenderforge compile
+title: "Legacy authentication protocol used"
+id: a6991bd6-34ed-53d4-a1aa-0d5c89b7c118
+status: experimental
+description: "Sign-in using a legacy protocol (IMAP/POP3/SMTP/Exchange ActiveSync) that cannot enforce MFA and should be blocked by Conditional Access. Severity is medium on success, low on failure in the Python engine."
+references:
+    - https://attack.mitre.org/techniques/T1078/
+author: DefenderForge lab (generated)
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        clientAppUsed:
+            - "IMAP"
+            - "POP3"
+            - "SMTP"
+            - "Authenticated SMTP"
+            - "Exchange ActiveSync"
+            - "Other clients"
+    condition: selection
+falsepositives:
+    - "Legitimate legacy mail clients not yet migrated"
+    - "Scanners or service accounts using SMTP AUTH"
+level: medium
+tags:
+    - attack.initial_access
+    - attack.t1078

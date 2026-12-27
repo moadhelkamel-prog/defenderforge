@@ -1,0 +1,30 @@
+# GENERATED from detections/specs/risky-signin.json — do not edit manually.
+# Regenerate with: python -m defenderforge compile
+title: "Successful risky sign-in not remediated"
+id: 1ab0c1ec-d096-5675-8dc5-61f087caf52c
+status: experimental
+description: "Successful sign-in rated medium/high risk by Entra ID Protection that was not remediated or dismissed. Severity is critical for high risk, high for medium risk in the Python engine."
+references:
+    - https://attack.mitre.org/techniques/T1078/
+author: DefenderForge lab (generated)
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        resultType: 0
+        riskLevelAggregated:
+            - "high"
+            - "medium"
+    filter:
+        riskState:
+            - "remediated"
+            - "dismissed"
+    condition: selection and not filter
+falsepositives:
+    - "Legitimate travel or new device flagged by the risk engine"
+    - "Risk remediated after the sign-in but before review"
+level: critical
+tags:
+    - attack.initial_access
+    - attack.t1078

@@ -1,0 +1,27 @@
+# GENERATED from detections/specs/impossible-travel.json — do not edit manually.
+# Regenerate with: python -m defenderforge compile
+title: "Impossible travel between successful sign-ins"
+id: dd01d5d3-a42b-5546-8c0f-6f725065c15e
+status: experimental
+description: "Two successful sign-ins for the same user from locations too far apart to travel between in the elapsed time, suggesting credential theft."
+references:
+    - https://attack.mitre.org/techniques/T1078/
+author: DefenderForge lab (generated)
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        resultType: 0
+    # NOTE: geo-speed correlation cannot be expressed in plain Sigma;
+    # this selection is the input stream for a correlation rule / KQL query.
+    condition: selection
+falsepositives:
+    - "VPN/proxy egress changes"
+    - "Mobile carrier NAT"
+    - "Shared service accounts"
+    - "Inaccurate IP geolocation"
+level: high
+tags:
+    - attack.initial_access
+    - attack.t1078

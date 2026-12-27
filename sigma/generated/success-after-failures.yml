@@ -1,0 +1,26 @@
+# GENERATED from detections/specs/success-after-failures.json — do not edit manually.
+# Regenerate with: python -m defenderforge compile
+title: "Successful sign-in after repeated failures"
+id: 87a44953-6b42-5355-ad7e-e6c39b4eb30a
+status: experimental
+description: "A successful sign-in preceded by many failures for the same user in a short window; verify it was the legitimate user and not a guessed password."
+references:
+    - https://attack.mitre.org/techniques/T1110/
+author: DefenderForge lab (generated)
+logsource:
+    product: azure
+    service: signinlogs
+detection:
+    selection:
+        userPrincipalName|exists: true
+    filter:
+        resultType: 0
+    timeframe: 30m
+    condition: (selection and not filter) | count() by userPrincipalName >= 5
+falsepositives:
+    - "User finally remembering the correct password"
+    - "Password change propagating across devices"
+level: high
+tags:
+    - attack.credential_access
+    - attack.t1110
