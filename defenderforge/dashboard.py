@@ -117,7 +117,7 @@ def _bar_chart_svg(title: str, items: list[tuple[str, int]], colors=None,
                 f'<text x="{label_w + bar_w + 8}" y="{y + 13}" fill="#e6edf3" font-size="12">{value}</text>'
             )
         body = "".join(parts)
-    return (f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" '
+    return (f'<svg viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" '
             f'aria-label="{esc(title)}">'
             f'<text x="10" y="18" fill="#e6edf3" font-size="14" font-weight="bold">{esc(title)}</text>'
             f"{body}</svg>")
