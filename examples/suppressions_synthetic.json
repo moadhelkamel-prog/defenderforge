@@ -1,0 +1,1 @@
+{"note":"SYNTHETIC example suppression rules for the DefenderForge lab demo data.","suppressions":[{"ip":"*","reason":"Synthetic example: known legacy mail client, migration ticket DEMO-1.","rule_id":"legacy-auth","user":"grace@contoso.example"}],"synthetic":true}

@@ -1,0 +1,1168 @@
+{
+  "value": [
+    {
+      "id": "synthetic-0001",
+      "createdDateTime": "2026-01-15T08:00:00Z",
+      "userPrincipalName": "alice@contoso.example",
+      "userDisplayName": "Alice",
+      "ipAddress": "192.0.2.10",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "success",
+      "sessionId": "sess-normal-alice-0",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0002",
+      "createdDateTime": "2026-01-15T08:17:00Z",
+      "userPrincipalName": "bob@contoso.example",
+      "userDisplayName": "Bob",
+      "ipAddress": "192.0.2.11",
+      "location": {
+        "city": "Rabat",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 34.0209,
+          "longitude": -6.8416
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "success",
+      "sessionId": "sess-normal-bob-1",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0003",
+      "createdDateTime": "2026-01-15T08:34:00Z",
+      "userPrincipalName": "alice@contoso.example",
+      "userDisplayName": "Alice",
+      "ipAddress": "192.0.2.10",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "success",
+      "sessionId": "sess-normal-alice-2",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0006",
+      "createdDateTime": "2026-01-15T08:40:00Z",
+      "userPrincipalName": "alice@contoso.example",
+      "userDisplayName": "Alice",
+      "ipAddress": "192.0.2.10",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0004",
+      "createdDateTime": "2026-01-15T08:51:00Z",
+      "userPrincipalName": "mallory-normal@contoso.example",
+      "userDisplayName": "Mallory-Normal",
+      "ipAddress": "198.51.100.20",
+      "location": {
+        "city": "Agadir",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 30.4278,
+          "longitude": -9.5981
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "success",
+      "sessionId": "sess-normal-mallory-normal-3",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0007",
+      "createdDateTime": "2026-01-15T09:00:00Z",
+      "userPrincipalName": "carol@contoso.example",
+      "userDisplayName": "Carol",
+      "ipAddress": "192.0.2.30",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "success",
+      "sessionId": "sess-carol-1",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0005",
+      "createdDateTime": "2026-01-15T09:08:00Z",
+      "userPrincipalName": "bob@contoso.example",
+      "userDisplayName": "Bob",
+      "ipAddress": "192.0.2.11",
+      "location": {
+        "city": "Rabat",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 34.0209,
+          "longitude": -6.8416
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "success",
+      "sessionId": "sess-normal-bob-4",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0008",
+      "createdDateTime": "2026-01-15T09:30:00Z",
+      "userPrincipalName": "carol@contoso.example",
+      "userDisplayName": "Carol",
+      "ipAddress": "203.0.113.30",
+      "location": {
+        "city": "Paris",
+        "countryOrRegion": "FR",
+        "geoCoordinates": {
+          "latitude": 48.8566,
+          "longitude": 2.3522
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "success",
+      "sessionId": "sess-carol-2",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0009",
+      "createdDateTime": "2026-01-15T10:00:00Z",
+      "userPrincipalName": "dave@contoso.example",
+      "userDisplayName": "Dave",
+      "ipAddress": "203.0.113.40",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 500121,
+        "failureReason": "MFA push denied"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": [
+        {
+          "authenticationMethod": "Mobile app notification",
+          "resultDetail": "MFA push denied by user"
+        }
+      ]
+    },
+    {
+      "id": "synthetic-0010",
+      "createdDateTime": "2026-01-15T10:01:00Z",
+      "userPrincipalName": "dave@contoso.example",
+      "userDisplayName": "Dave",
+      "ipAddress": "203.0.113.40",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 500121,
+        "failureReason": "MFA push denied"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": [
+        {
+          "authenticationMethod": "Mobile app notification",
+          "resultDetail": "MFA push denied by user"
+        }
+      ]
+    },
+    {
+      "id": "synthetic-0011",
+      "createdDateTime": "2026-01-15T10:02:00Z",
+      "userPrincipalName": "dave@contoso.example",
+      "userDisplayName": "Dave",
+      "ipAddress": "203.0.113.40",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 500121,
+        "failureReason": "MFA push denied"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": [
+        {
+          "authenticationMethod": "Mobile app notification",
+          "resultDetail": "MFA push denied by user"
+        }
+      ]
+    },
+    {
+      "id": "synthetic-0012",
+      "createdDateTime": "2026-01-15T10:03:00Z",
+      "userPrincipalName": "dave@contoso.example",
+      "userDisplayName": "Dave",
+      "ipAddress": "203.0.113.40",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 500121,
+        "failureReason": "MFA push denied"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": [
+        {
+          "authenticationMethod": "Mobile app notification",
+          "resultDetail": "MFA push denied by user"
+        }
+      ]
+    },
+    {
+      "id": "synthetic-0013",
+      "createdDateTime": "2026-01-15T10:04:00Z",
+      "userPrincipalName": "dave@contoso.example",
+      "userDisplayName": "Dave",
+      "ipAddress": "203.0.113.40",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 500121,
+        "failureReason": "MFA push denied"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": [
+        {
+          "authenticationMethod": "Mobile app notification",
+          "resultDetail": "MFA push denied by user"
+        }
+      ]
+    },
+    {
+      "id": "synthetic-0014",
+      "createdDateTime": "2026-01-15T10:05:00Z",
+      "userPrincipalName": "dave@contoso.example",
+      "userDisplayName": "Dave",
+      "ipAddress": "203.0.113.40",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 500121,
+        "failureReason": "MFA push denied"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": [
+        {
+          "authenticationMethod": "Mobile app notification",
+          "resultDetail": "MFA push denied by user"
+        }
+      ]
+    },
+    {
+      "id": "synthetic-0015",
+      "createdDateTime": "2026-01-15T11:00:00Z",
+      "userPrincipalName": "erin@contoso.example",
+      "userDisplayName": "Erin",
+      "ipAddress": "203.0.113.50",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0016",
+      "createdDateTime": "2026-01-15T11:03:00Z",
+      "userPrincipalName": "fred@contoso.example",
+      "userDisplayName": "Fred",
+      "ipAddress": "203.0.113.50",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0017",
+      "createdDateTime": "2026-01-15T11:06:00Z",
+      "userPrincipalName": "gina@contoso.example",
+      "userDisplayName": "Gina",
+      "ipAddress": "203.0.113.50",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0018",
+      "createdDateTime": "2026-01-15T11:09:00Z",
+      "userPrincipalName": "hassan@contoso.example",
+      "userDisplayName": "Hassan",
+      "ipAddress": "203.0.113.50",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0019",
+      "createdDateTime": "2026-01-15T11:12:00Z",
+      "userPrincipalName": "ines@contoso.example",
+      "userDisplayName": "Ines",
+      "ipAddress": "203.0.113.50",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0020",
+      "createdDateTime": "2026-01-15T11:15:00Z",
+      "userPrincipalName": "karim@contoso.example",
+      "userDisplayName": "Karim",
+      "ipAddress": "203.0.113.50",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0021",
+      "createdDateTime": "2026-01-15T12:00:00Z",
+      "userPrincipalName": "frank@contoso.example",
+      "userDisplayName": "Frank",
+      "ipAddress": "198.51.100.60",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0022",
+      "createdDateTime": "2026-01-15T12:01:00Z",
+      "userPrincipalName": "frank@contoso.example",
+      "userDisplayName": "Frank",
+      "ipAddress": "198.51.100.60",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0023",
+      "createdDateTime": "2026-01-15T12:02:00Z",
+      "userPrincipalName": "frank@contoso.example",
+      "userDisplayName": "Frank",
+      "ipAddress": "198.51.100.60",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0024",
+      "createdDateTime": "2026-01-15T12:03:00Z",
+      "userPrincipalName": "frank@contoso.example",
+      "userDisplayName": "Frank",
+      "ipAddress": "198.51.100.60",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0025",
+      "createdDateTime": "2026-01-15T12:04:00Z",
+      "userPrincipalName": "frank@contoso.example",
+      "userDisplayName": "Frank",
+      "ipAddress": "198.51.100.60",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0026",
+      "createdDateTime": "2026-01-15T12:05:00Z",
+      "userPrincipalName": "frank@contoso.example",
+      "userDisplayName": "Frank",
+      "ipAddress": "198.51.100.60",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0027",
+      "createdDateTime": "2026-01-15T12:06:00Z",
+      "userPrincipalName": "frank@contoso.example",
+      "userDisplayName": "Frank",
+      "ipAddress": "198.51.100.60",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0028",
+      "createdDateTime": "2026-01-15T12:07:00Z",
+      "userPrincipalName": "frank@contoso.example",
+      "userDisplayName": "Frank",
+      "ipAddress": "198.51.100.60",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0029",
+      "createdDateTime": "2026-01-15T12:08:00Z",
+      "userPrincipalName": "frank@contoso.example",
+      "userDisplayName": "Frank",
+      "ipAddress": "198.51.100.60",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0030",
+      "createdDateTime": "2026-01-15T13:00:00Z",
+      "userPrincipalName": "grace@contoso.example",
+      "userDisplayName": "Grace",
+      "ipAddress": "192.0.2.70",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "IMAP",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "success",
+      "sessionId": "",
+      "appDisplayName": "Office 365 Exchange Online",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0031",
+      "createdDateTime": "2026-01-15T13:10:00Z",
+      "userPrincipalName": "grace@contoso.example",
+      "userDisplayName": "Grace",
+      "ipAddress": "192.0.2.70",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "POP3",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Office 365 Exchange Online",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0032",
+      "createdDateTime": "2026-01-15T13:30:00Z",
+      "userPrincipalName": "heidi@contoso.example",
+      "userDisplayName": "Heidi",
+      "ipAddress": "203.0.113.80",
+      "location": {
+        "city": "Madrid",
+        "countryOrRegion": "ES",
+        "geoCoordinates": {
+          "latitude": 40.4168,
+          "longitude": -3.7038
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "high",
+      "riskState": "atRisk",
+      "conditionalAccessStatus": "success",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0033",
+      "createdDateTime": "2026-01-15T13:40:00Z",
+      "userPrincipalName": "heidi@contoso.example",
+      "userDisplayName": "Heidi",
+      "ipAddress": "192.0.2.80",
+      "location": {
+        "city": "Madrid",
+        "countryOrRegion": "ES",
+        "geoCoordinates": {
+          "latitude": 40.4168,
+          "longitude": -3.7038
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "medium",
+      "riskState": "remediated",
+      "conditionalAccessStatus": "success",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0034",
+      "createdDateTime": "2026-01-15T14:00:00Z",
+      "userPrincipalName": "ivan@contoso.example",
+      "userDisplayName": "Ivan",
+      "ipAddress": "192.0.2.90",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "success",
+      "sessionId": "sess-ivan-shared",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0035",
+      "createdDateTime": "2026-01-15T14:15:00Z",
+      "userPrincipalName": "ivan@contoso.example",
+      "userDisplayName": "Ivan",
+      "ipAddress": "203.0.113.90",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "success",
+      "sessionId": "sess-ivan-shared",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0036",
+      "createdDateTime": "2026-01-15T15:00:00Z",
+      "userPrincipalName": "judy@contoso.example",
+      "userDisplayName": "Judy",
+      "ipAddress": "198.51.100.100",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0037",
+      "createdDateTime": "2026-01-15T15:02:00Z",
+      "userPrincipalName": "judy@contoso.example",
+      "userDisplayName": "Judy",
+      "ipAddress": "198.51.100.100",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0038",
+      "createdDateTime": "2026-01-15T15:04:00Z",
+      "userPrincipalName": "judy@contoso.example",
+      "userDisplayName": "Judy",
+      "ipAddress": "198.51.100.100",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0039",
+      "createdDateTime": "2026-01-15T15:06:00Z",
+      "userPrincipalName": "judy@contoso.example",
+      "userDisplayName": "Judy",
+      "ipAddress": "198.51.100.100",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0040",
+      "createdDateTime": "2026-01-15T15:08:00Z",
+      "userPrincipalName": "judy@contoso.example",
+      "userDisplayName": "Judy",
+      "ipAddress": "198.51.100.100",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0041",
+      "createdDateTime": "2026-01-15T15:10:00Z",
+      "userPrincipalName": "judy@contoso.example",
+      "userDisplayName": "Judy",
+      "ipAddress": "198.51.100.100",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 50126,
+        "failureReason": "Invalid username or password"
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "singleFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "failure",
+      "sessionId": "",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    },
+    {
+      "id": "synthetic-0042",
+      "createdDateTime": "2026-01-15T15:15:00Z",
+      "userPrincipalName": "judy@contoso.example",
+      "userDisplayName": "Judy",
+      "ipAddress": "198.51.100.100",
+      "location": {
+        "city": "Casablanca",
+        "countryOrRegion": "MA",
+        "geoCoordinates": {
+          "latitude": 33.5731,
+          "longitude": -7.5898
+        }
+      },
+      "status": {
+        "errorCode": 0,
+        "failureReason": ""
+      },
+      "clientAppUsed": "Browser",
+      "authenticationRequirement": "multiFactorAuthentication",
+      "riskLevelAggregated": "none",
+      "riskState": "none",
+      "conditionalAccessStatus": "success",
+      "sessionId": "sess-judy-1",
+      "appDisplayName": "Microsoft 365",
+      "authenticationDetails": []
+    }
+  ]
+}
