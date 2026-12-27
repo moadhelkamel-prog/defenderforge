@@ -1,0 +1,229 @@
+{
+  "name": "DefenderForge lab - identity detection coverage",
+  "versions": {
+    "attack": "16.1",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Lab/portfolio coverage map for DefenderForge (Microsoft Entra ID / Sentinel identity detections: KQL in detections/, Sigma in sigma/). Scores: 3 = dedicated detection + Sigma mirror, 2 = dedicated detection, 1 = indirect/indicator coverage. NOT a claim of production coverage; nothing here was deployed to a real tenant. All data synthetic, defensive use only.",
+  "filters": {
+    "platforms": [
+      "Azure AD",
+      "Office 365",
+      "SaaS",
+      "IaaS"
+    ]
+  },
+  "sorting": 0,
+  "layout": {
+    "layout": "side",
+    "aggregateFunction": "average",
+    "showID": true,
+    "showName": true,
+    "showAggregateScores": false,
+    "countUnscored": false
+  },
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1078",
+      "tactic": "initial-access",
+      "score": 2,
+      "color": "#f4b183",
+      "comment": "DefenderForge: risky sign-in success + impossible travel (KQL 01, 12; Sigma risky/impossible-travel). Valid accounts are the core identity threat modelled.",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.004",
+      "tactic": "initial-access",
+      "score": 3,
+      "color": "#e06666",
+      "comment": "DefenderForge: cloud-account sign-in detections - legacy auth (KQL 04), risky sign-in (KQL 12), impossible travel (KQL 01) and matching Sigma rules.",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.004",
+      "tactic": "persistence",
+      "score": 2,
+      "color": "#f4b183",
+      "comment": "DefenderForge: high-risk successful sign-in that was not remediated (KQL 12) may indicate a persistent compromised cloud account.",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1621",
+      "tactic": "credential-access",
+      "score": 3,
+      "color": "#e06666",
+      "comment": "DefenderForge: MFA fatigue - repeated MFA denials/timeouts (KQL 02; Sigma azure_signin_mfa_fatigue). Scenario: scenarios/mfa-fatigue.md.",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110",
+      "tactic": "credential-access",
+      "score": 2,
+      "color": "#f4b183",
+      "comment": "DefenderForge: brute-force family overview (KQL 03, 11; Sigma password spray + brute force).",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.001",
+      "tactic": "credential-access",
+      "score": 3,
+      "color": "#e06666",
+      "comment": "DefenderForge: password guessing - repeated failures for one user, success after failures (KQL 11; Sigma azure_signin_brute_force).",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.003",
+      "tactic": "credential-access",
+      "score": 3,
+      "color": "#e06666",
+      "comment": "DefenderForge: password spraying - many users, few attempts each, one source IP (KQL 03; Sigma azure_signin_password_spray). Scenario: scenarios/password-spray.md.",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1550.001",
+      "tactic": "defense-evasion",
+      "score": 1,
+      "color": "#ffe699",
+      "comment": "DefenderForge: possible stolen-token replay indicator from sign-in risk detail (Sigma azure_signin_token_replay_indicator). Triage indicator only. Scenario: scenarios/token-theft.md.",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1550.001",
+      "tactic": "lateral-movement",
+      "score": 1,
+      "color": "#ffe699",
+      "comment": "DefenderForge: token replay used to move between cloud services (Sigma indicator; corroborate with session/device history).",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1528",
+      "tactic": "credential-access",
+      "score": 1,
+      "color": "#ffe699",
+      "comment": "DefenderForge: application access token theft context for Key Vault secret-access spike (KQL 06). Indirect coverage only.",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098",
+      "tactic": "persistence",
+      "score": 2,
+      "color": "#f4b183",
+      "comment": "DefenderForge: account manipulation via sensitive role assignment (KQL 05; Sigma privilege role assignment).",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.003",
+      "tactic": "privilege-escalation",
+      "score": 3,
+      "color": "#e06666",
+      "comment": "DefenderForge: adding a principal to a privileged Entra ID role such as Global Administrator (KQL 05; Sigma azure_audit_privilege_role_assignment).",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1562.001",
+      "tactic": "defense-evasion",
+      "score": 2,
+      "color": "#f4b183",
+      "comment": "DefenderForge: impairing defences via Conditional Access policy change (KQL 10; Sigma azure_audit_conditional_access_policy_change).",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1562.004",
+      "tactic": "defense-evasion",
+      "score": 1,
+      "color": "#ffe699",
+      "comment": "DefenderForge: NSG rule change that may expose management ports (KQL 07).",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1530",
+      "tactic": "collection",
+      "score": 1,
+      "color": "#ffe699",
+      "comment": "DefenderForge: storage public-access enabled, data-from-cloud-storage risk (KQL 08).",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1059",
+      "tactic": "execution",
+      "score": 1,
+      "color": "#ffe699",
+      "comment": "DefenderForge: VM script-extension execution (KQL 09). Generic command/scripting coverage.",
+      "enabled": true,
+      "metadata": [],
+      "showSubtechniques": false
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#ffe699",
+      "#f4b183",
+      "#e06666"
+    ],
+    "minValue": 1,
+    "maxValue": 3
+  },
+  "legendItems": [
+    {
+      "label": "3 - dedicated detection + Sigma mirror",
+      "color": "#e06666"
+    },
+    {
+      "label": "2 - dedicated detection",
+      "color": "#f4b183"
+    },
+    {
+      "label": "1 - indirect / indicator coverage",
+      "color": "#ffe699"
+    }
+  ],
+  "metadata": [
+    {
+      "name": "project",
+      "value": "DefenderForge lab (synthetic, not deployed)"
+    },
+    {
+      "name": "author",
+      "value": "DefenderForge lab"
+    }
+  ],
+  "links": [],
+  "showTacticRowBackground": false,
+  "tacticRowBackground": "#dddddd",
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false,
+  "selectVisibleTechniques": false
+}
