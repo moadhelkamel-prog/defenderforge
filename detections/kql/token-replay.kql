@@ -2,7 +2,7 @@
 // Regenerate with: python -m defenderforge compile
 // Name: Same session/token seen from multiple IPs
 // Description: The same session/token identifier appearing from two or more distinct IPs in a short window, suggesting token theft and replay.
-// MITRE ATT&CK: Credential Access (TA0006) - T1550.001 Use Alternate Authentication Material: Application Access Token
+// MITRE ATT&CK: Defense Evasion (TA0005) - T1550.001 Use Alternate Authentication Material: Application Access Token
 // Severity: Critical
 // Required tables/connectors: SigninLogs (Microsoft Entra ID connector)
 // False positives / tuning notes: VPN egress IP changing mid-session; Mobile network handover between IPs; Shared NAT pools.
@@ -31,7 +31,7 @@ SigninLogs
           WindowMinutes,
           RuleId = "token-replay",
           Severity = "Critical",
-          MitreTactic = "TA0006 Credential Access",
+          MitreTactic = "TA0005 Defense Evasion",
           MitreTechniqueId = "T1550.001",
           MitreTechnique = "Use Alternate Authentication Material: Application Access Token",
           Description = strcat("Same session/token seen from multiple IPs (", DistinctCount,
