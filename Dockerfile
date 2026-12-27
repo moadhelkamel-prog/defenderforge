@@ -1,4 +1,11 @@
+# Pinned to a minor-version tag; Dependabot (docker ecosystem) proposes
+# base-image updates weekly. Digest pinning is stronger but a digest must
+# be verified against the registry, not copied unverified - see the
+# security-decisions note in infra/README.md.
 FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 RUN useradd --create-home --uid 10001 defenderforge
 WORKDIR /app
@@ -6,4 +13,6 @@ COPY defenderforge/ ./defenderforge/
 COPY examples/ ./examples/
 USER defenderforge
 EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4)"]
 CMD ["python", "-m", "defenderforge", "demo", "--memory", "--serve", "--host", "0.0.0.0", "--port", "8080"]

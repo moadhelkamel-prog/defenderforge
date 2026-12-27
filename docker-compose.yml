@@ -1,8 +1,16 @@
 services:
   defenderforge:
     build: .
+    # Local lab only: bind to loopback so the synthetic demo is not exposed
+    # to the LAN. No secrets, no Azure connection.
     ports:
-      - "8080:8080"
-    # Serves the synthetic demo dataset (in memory). No secrets, no Azure
-    # connection — this is a local lab container.
+      - "127.0.0.1:8080:8080"
     command: ["python", "-m", "defenderforge", "demo", "--memory", "--serve", "--host", "0.0.0.0", "--port", "8080"]
+    # Runs as the image's non-root user (uid 10001); drop everything else.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
