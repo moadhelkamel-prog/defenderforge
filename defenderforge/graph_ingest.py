@@ -52,20 +52,32 @@ class GraphConfig:
         return cls(env[REQUIRED_ENV[0]], env[REQUIRED_ENV[1]], env[REQUIRED_ENV[2]])
 
 
+_ALLOWED_HOSTS = {"graph.microsoft.com", "login.microsoftonline.com"}
+
+
+def _validate_url(url: str) -> None:
+    """HTTPS + Microsoft host allowlist before any urlopen (Bandit B310)."""
+    parts = urllib.parse.urlparse(url)
+    if parts.scheme != "https" or parts.hostname not in _ALLOWED_HOSTS:
+        raise GraphIngestError(f"Refusing non-Microsoft HTTPS URL: {url[:60]}")
+
+
 def _http_post_form(url: str, form: dict) -> dict:
+    _validate_url(url)
     data = urllib.parse.urlencode(form).encode()
     req = urllib.request.Request(url, data=data, method="POST",
                                  headers={"Content-Type": "application/x-www-form-urlencoded"})
-    with urllib.request.urlopen(req, timeout=30) as resp:  # noqa: S310 (fixed MS host)
+    with urllib.request.urlopen(req, timeout=30) as resp:  # nosec B310 - validated above
         return json.loads(resp.read().decode("utf-8"))
 
 
 def _http_get_json(url: str, token: str) -> dict:
-    if not url.startswith("https://graph.microsoft.com/"):
+    _validate_url(url)
+    if urllib.parse.urlparse(url).hostname != "graph.microsoft.com":
         raise GraphIngestError(f"Refusing non-Graph URL: {url[:60]}")
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}",
                                                 "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
+    with urllib.request.urlopen(req, timeout=60) as resp:  # nosec B310 - validated above
         return json.loads(resp.read().decode("utf-8"))
 
 

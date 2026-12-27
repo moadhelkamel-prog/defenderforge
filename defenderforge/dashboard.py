@@ -6,8 +6,10 @@ Python does. All user-derived values are HTML-escaped.
 """
 from __future__ import annotations
 
+import hmac
 import html
 import json
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Optional
 from urllib.parse import parse_qs, urlparse
@@ -324,9 +326,24 @@ def render_html(stats: dict, detections: list[Detection], lang: str = "en") -> s
 </body></html>"""
 
 
-def make_handler(db: DefenderDB):
+AUTH_TOKEN_ENV = "DEFENDERFORGE_DASHBOARD_TOKEN"
+
+
+def _authorised(headers, query: dict, expected: str) -> bool:
+    """Constant-time check of Bearer header or ?token= against expected."""
+    auth = headers.get("Authorization", "")
+    presented = auth[7:] if auth.startswith("Bearer ") else ""
+    if not presented:
+        presented = (query.get("token") or [""])[0]
+    return bool(presented) and hmac.compare_digest(presented, expected)
+
+
+def make_handler(db: DefenderDB, auth_token: Optional[str] = None):
+    # None -> read env at server creation; "" -> auth explicitly disabled.
+    if auth_token is None:
+        auth_token = os.environ.get(AUTH_TOKEN_ENV, "")
     class Handler(BaseHTTPRequestHandler):
-        server_version = "DefenderForge/0.1"
+        server_version = "DefenderForge/1.1"
 
         def log_message(self, *args):  # keep console quiet
             pass
@@ -344,6 +361,18 @@ def make_handler(db: DefenderDB):
         def do_GET(self):  # noqa: N802 (http.server API)
             parsed = urlparse(self.path)
             query = parse_qs(parsed.query)
+            # /health stays open for container healthchecks (no data exposed).
+            if auth_token and parsed.path != "/health" and not _authorised(
+                    self.headers, query, auth_token):
+                body = b'{"error": "unauthorized"}'
+                self.send_response(401)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("WWW-Authenticate", "Bearer")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if parsed.path == "/":
                 lang = normalise_lang((query.get("lang") or ["en"])[0])
                 body = render_html(db.stats(), db.query_detections(), lang=lang).encode()
@@ -383,12 +412,16 @@ def make_handler(db: DefenderDB):
     return Handler
 
 
-def make_server(db: DefenderDB, host: str = "127.0.0.1", port: int = 8080) -> ThreadingHTTPServer:
-    return ThreadingHTTPServer((host, port), make_handler(db))
+def make_server(db: DefenderDB, host: str = "127.0.0.1", port: int = 8080,
+                auth_token: Optional[str] = None) -> ThreadingHTTPServer:
+    return ThreadingHTTPServer((host, port), make_handler(db, auth_token))
 
 
 def serve(db: DefenderDB, host: str = "127.0.0.1", port: int = 8080) -> None:
     server = make_server(db, host, port)
+    if not os.environ.get(AUTH_TOKEN_ENV):
+        print(f"WARNING: {AUTH_TOKEN_ENV} is not set - dashboard has NO "
+              "authentication. Trusted network / localhost only.")
     print(f"DefenderForge dashboard: http://{host}:{server.server_address[1]}/  (Ctrl+C to stop)")
     try:
         server.serve_forever()
