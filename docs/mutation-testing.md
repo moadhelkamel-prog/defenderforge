@@ -71,7 +71,7 @@ per-detection score aggregates the same fraction over that rule's
 scenarios; the overall score is detected variant cells / total variant
 cells.
 
-Current default-seed result (seed 42): **overall 50% (12/24)** —
+Current default-seed result (seed 42): **overall 67% (16/24)** (pre-audit baseline was 50%, 12/24; distributed aggregation fixed rotation/distribution evasions) —
 `brute-force` 33% (2/6), `password-spray` 33% (2/6), `mfa-fatigue`
 67% (4/6), `impossible-travel` 67% (4/6). Read the pattern, not just
 the number:
@@ -109,7 +109,7 @@ the number:
   The suite's job is to name the aggregation gap, e.g. "distributed
   attacks need tenant-wide aggregation", not to declare the detection
   useless.
-- **Scores are relative, not absolute.** 50% means "half of these
+- **Scores are relative, not absolute.** 67% means "two thirds of these
   named adaptations still trip the expected rule", useful for
   comparing tuning changes (did raising the window help? did per-account
   aggregation close the rotation hole?) — not a grade.
