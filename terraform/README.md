@@ -10,6 +10,11 @@ detections:
   delete, public network access disabled, network ACLs deny-by-default
 - **Storage account**: no public blob access, TLS 1.2 minimum, HTTPS only,
   shared-key auth disabled, public network access disabled, soft delete on
+- **NSG**: 443 allowed from `VirtualNetwork` only by default
+  (`allowed_https_source_prefix`), explicit deny-all inbound; standalone,
+  attach deliberately
+- **Diagnostic settings**: Key Vault + storage-blob audit logs into the
+  workspace (audit categories only, to limit ingestion cost)
 
 > **Honest status:** this template was authored in an environment **without
 > Terraform installed**, so it has **not been `terraform validate`d, planned,
@@ -50,6 +55,11 @@ terraform apply \
   -var resource_group_name=rg-defenderforge-lab \
   -var name_prefix=dfforge
 ```
+
+Security decisions and Bicep/Terraform parity notes live in
+[`../infra/README.md`](../infra/README.md#security-decisions-audit-notes) —
+keep the two templates' defaults in sync. The daily ingestion cap is
+`daily_quota_gb` (default `1`; `-1` removes it).
 
 After apply: enable the Microsoft Entra ID connector (sign-in + audit logs)
 into the workspace, create analytic rules from `../detections/*.kql`, and

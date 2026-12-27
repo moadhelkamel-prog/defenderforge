@@ -33,6 +33,11 @@ output "storage_account_name" {
   value       = azurerm_storage_account.lab.name
 }
 
+output "nsg_name" {
+  description = "Name of the lab NSG (standalone; attach to a subnet/NIC deliberately). 443 is allowed from VirtualNetwork only by default."
+  value       = azurerm_network_security_group.lab.name
+}
+
 output "next_steps" {
   description = "What to do after a lab apply."
   value       = "Enable Entra ID sign-in/audit log connectors into the workspace, import detections from ../detections, then destroy the lab when finished. See terraform/README.md cost and teardown notes."

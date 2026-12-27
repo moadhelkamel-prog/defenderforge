@@ -29,13 +29,21 @@ resource "azurerm_log_analytics_workspace" "sentinel" {
 
   # Lab guardrail: cap daily ingestion so a noisy connector cannot produce a
   # surprise bill. -1 would mean unlimited; do not use that in a lab.
-  daily_quota_gb = 1
+  daily_quota_gb = var.daily_quota_gb
+
+  # Explicit, matching infra/modules/log-analytics.bicep: public ingestion /
+  # query stay enabled because Sentinel data connectors need them without an
+  # Azure Monitor Private Link Scope. Disable both only behind AMPLS/private
+  # endpoints, in Bicep and Terraform together.
+  internet_ingestion_enabled = true
+  internet_query_enabled     = true
 
   tags = var.tags
 }
 
 resource "azurerm_sentinel_log_analytics_workspace_onboarding" "sentinel" {
-  workspace_id = azurerm_log_analytics_workspace.sentinel.id
+  workspace_id                 = azurerm_log_analytics_workspace.sentinel.id
+  customer_managed_key_enabled = false # explicit, matches infra/modules/sentinel.bicep
 }
 
 # ---------------------------------------------------------------------------
@@ -59,6 +67,12 @@ resource "azurerm_key_vault" "lab" {
   # networks in a real deployment. In a throwaway lab you may need to relax
   # this temporarily from your own IP - do so consciously, then revert.
   public_network_access_enabled = false
+
+  # Explicitly off (matches infra/modules/key-vault.bicep): nothing may pull
+  # secrets during VM deployment, disk encryption, or template deployment.
+  enabled_for_deployment          = false
+  enabled_for_disk_encryption     = false
+  enabled_for_template_deployment = false
 
   network_acls {
     default_action = "Deny"
@@ -87,7 +101,9 @@ resource "azurerm_storage_account" "lab" {
   https_traffic_only_enabled      = true
   allow_nested_items_to_be_public = false
   public_network_access_enabled   = false
-  shared_access_key_enabled       = false # force Entra ID / RBAC data-plane auth
+  shared_access_key_enabled        = false # force Entra ID / RBAC data-plane auth
+  cross_tenant_replication_enabled = false
+  default_to_oauth_authentication = true
 
   blob_properties {
     delete_retention_policy {
@@ -104,4 +120,75 @@ resource "azurerm_storage_account" "lab" {
   }
 
   tags = var.tags
+}
+
+# ---------------------------------------------------------------------------
+# NSG (parity with infra/modules/nsg.bicep; standalone, attach deliberately)
+# ---------------------------------------------------------------------------
+resource "azurerm_network_security_group" "lab" {
+  name                = "${var.name_prefix}-nsg-lab"
+  location            = local.location
+  resource_group_name = data.azurerm_resource_group.lab.name
+
+  security_rule {
+    name                       = "AllowHttpsInbound"
+    description                = "Allow inbound HTTPS only, from the configured source prefix (VirtualNetwork by default, not the internet)."
+    priority                   = 100
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "443"
+    source_address_prefix      = var.allowed_https_source_prefix
+    destination_address_prefix = "*"
+  }
+
+  security_rule {
+    name                       = "DenyAllInbound"
+    description                = "Explicit deny for all other inbound traffic (incl. RDP/SSH from the internet)."
+    priority                   = 4096
+    direction                  = "Inbound"
+    access                     = "Deny"
+    protocol                   = "*"
+    source_port_range          = "*"
+    destination_port_range     = "*"
+    source_address_prefix      = "*"
+    destination_address_prefix = "*"
+  }
+
+  tags = var.tags
+}
+
+# ---------------------------------------------------------------------------
+# Diagnostic settings (parity with infra/modules/diagnostics.bicep)
+# Audit categories only, to limit ingestion cost.
+# ---------------------------------------------------------------------------
+resource "azurerm_monitor_diagnostic_setting" "key_vault" {
+  name                       = "defenderforge-to-log-analytics"
+  target_resource_id         = azurerm_key_vault.lab.id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.sentinel.id
+
+  enabled_log {
+    category_group = "audit"
+  }
+
+  metric {
+    category = "AllMetrics"
+    enabled  = true
+  }
+}
+
+resource "azurerm_monitor_diagnostic_setting" "storage_blob" {
+  name                       = "defenderforge-to-log-analytics"
+  target_resource_id         = "${azurerm_storage_account.lab.id}/blobServices/default"
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.sentinel.id
+
+  enabled_log {
+    category_group = "audit"
+  }
+
+  metric {
+    category = "Transaction"
+    enabled  = true
+  }
 }
