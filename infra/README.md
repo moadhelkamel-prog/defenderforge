@@ -16,9 +16,9 @@ NSG, and diagnostic settings shipping logs into the workspace for the KQL detect
 |---|---|---|
 | `modules/log-analytics.bicep` | `Microsoft.OperationalInsights/workspaces` (2023-09-01) | `PerGB2018`, 30-day retention by default |
 | `modules/sentinel.bicep` | `Microsoft.SecurityInsights/onboardingStates` (2024-03-01) | Enables Sentinel on the workspace |
-| `modules/key-vault.bicep` | `Microsoft.KeyVault/vaults` (2023-07-01) | RBAC auth, purge protection, soft delete, deny-by-default ACLs |
-| `modules/storage.bicep` | `Microsoft.Storage/storageAccounts` (2023-05-01) | No public blob access, TLS 1.2, HTTPS only, encryption, deny-by-default ACLs |
-| `modules/nsg.bicep` | `Microsoft.Network/networkSecurityGroups` (2023-09-01) | Allow 443, explicit deny-all inbound (priority 4096) |
+| `modules/key-vault.bicep` | `Microsoft.KeyVault/vaults` (2023-07-01) | RBAC auth, purge protection, soft delete, public network access disabled, deny-by-default ACLs |
+| `modules/storage.bicep` | `Microsoft.Storage/storageAccounts` (2023-05-01) | No public blob access, no shared keys, TLS 1.2, HTTPS only, encryption, blob soft delete, public network access disabled |
+| `modules/nsg.bicep` | `Microsoft.Network/networkSecurityGroups` (2023-09-01) | Allow 443 from `VirtualNetwork` only by default, explicit deny-all inbound (priority 4096) |
 | `modules/diagnostics.bicep` | `Microsoft.Insights/diagnosticSettings` (2021-05-01-preview) | Key Vault + Storage blob logs → Log Analytics |
 
 `main.bicep` (resource-group scope) composes the modules and outputs the workspace
@@ -67,9 +67,12 @@ az deployment group create \
 ```
 
 Defaults in `main.parameters.json` are safe placeholders: `westeurope`, name prefix
-`defenderforge`, 30-day retention, `PerGB2018`, no daily cap. For a cost-bounded lab,
-consider setting `dailyQuotaGb` (e.g. `1`) — ingestion stops for the day once the cap is
-hit, which protects the budget but creates a detection blind spot.
+`defenderforge`, 30-day retention, `PerGB2018`, and a **1 GB/day ingestion cap**
+(`dailyQuotaGb: 1`, matching `terraform/`) so a forgotten lab cannot run up an
+unbounded bill. Ingestion stops for the day once the cap is hit, which protects the
+budget but creates a detection blind spot — raise it deliberately, or set `-1` for no
+cap, only when you accept the cost. The NSG allows 443 from `VirtualNetwork` only
+(`allowedHttpsSourcePrefix`); widen it to a specific CIDR explicitly if needed.
 
 ## ⚠️ Cost warning
 
@@ -91,13 +94,19 @@ billing.**
 ## Security choices explained
 
 - **Key Vault:** RBAC authorization instead of access policies (auditable, least-privilege
-  roles like *Key Vault Secrets User*); purge protection + 90-day soft delete so a deleted
-  vault/secret cannot be permanently destroyed immediately; network ACLs deny by default
-  with `AzureServices` bypass (add your IP/VNet rules deliberately to use it).
+  roles like *Key Vault Secrets User* — this template grants nobody data-plane access);
+  purge protection + 90-day soft delete so a deleted vault/secret cannot be permanently
+  destroyed immediately; **public network access disabled** and network ACLs deny by
+  default, so data-plane use needs a private endpoint or a deliberate, temporary
+  exception that you revert afterwards.
 - **Storage:** `allowBlobPublicAccess: false` (the setting detection 08 watches),
-  `allowSharedKeyAccess: false` (force Entra ID auth), `minimumTlsVersion: TLS1_2`,
-  HTTPS-only, Microsoft-managed encryption at rest, deny-by-default network ACLs.
-- **NSG:** only 443 inbound is allowed; an explicit deny-all at priority 4096 documents
+  `allowSharedKeyAccess: false` (force Entra ID auth), `defaultToOAuthAuthentication`,
+  no cross-tenant replication, `minimumTlsVersion: TLS1_2`, HTTPS-only,
+  Microsoft-managed encryption at rest, 7-day blob/container soft delete, **public
+  network access disabled** with deny-by-default network ACLs.
+- **NSG:** only 443 inbound is allowed, and only from `VirtualNetwork` by default
+  (`allowedHttpsSourcePrefix`) so attaching the NSG never exposes a service to the
+  internet by accident; an explicit deny-all at priority 4096 documents
   intent and blocks RDP/SSH from the internet even if a broader allow is added carelessly
   at a lower priority number — review any new allow rule against `policies/deny-rdp-from-internet.json`.
 - **Diagnostics:** Key Vault audit + storage blob audit logs go to the workspace so
@@ -105,6 +114,38 @@ billing.**
   limit ingestion cost.
 - **No secrets in templates:** no passwords, keys, connection strings, or tenant IDs.
   The Key Vault tenant defaults to `tenant().tenantId` at deploy time.
+
+## Security decisions (audit notes)
+
+Deliberate choices and known limits, kept in sync between `infra/` (Bicep) and
+`terraform/` — change both together:
+
+- **Bicep/Terraform parity:** same hardened defaults in both (RBAC-only Key Vault with
+  purge protection, public network access disabled on vault + storage, no shared keys,
+  TLS 1.2+, 30-day retention, 1 GB/day ingestion cap, NSG 443-from-`VirtualNetwork`
+  plus deny-all, Key Vault + storage-blob diagnostic settings to the workspace).
+- **Log Analytics public ingestion/query stay enabled** in both templates: Sentinel
+  data connectors need them without an Azure Monitor Private Link Scope. Disable them
+  only behind AMPLS/private endpoints. Resource-permission log access is on; local
+  (shared-key) authentication is left enabled for connector compatibility — disabling
+  it is a deliberate, tested step, not a default here.
+- **No RBAC assignments are created** by either template (least privilege): grant
+  data-plane roles such as *Key Vault Secrets User* / *Storage Blob Data Reader*
+  separately, scoped to the resource, to named identities only.
+- **Azure Policy defaults to `Audit`** (`../policies/`): measure impact first, then set
+  `effect=Deny` explicitly at assignment. The RDP/SSH policy does not match a port
+  *range* that merely contains 3389/22 — review ranges manually.
+- **SOAR playbook deploys `Disabled`** with its destructive account-disable branch
+  gated off (`enableAccountDisable=false`); enable only after authorising connections
+  and verifying each action in a lab workspace.
+- **CI/Docker pinning:** GitHub Actions are pinned to major-version tags and the Docker
+  base image to a minor-version tag, with Dependabot watching both. Full commit-SHA /
+  image-digest pinning is stronger, but those values must be verified against GitHub /
+  the registry at pin time — they are intentionally not copied unverified here.
+- **Not compiled in this repo's environment:** no `az`/`bicep`, `terraform`, `pwsh`, or
+  `docker` CLI was available where these templates were authored/audited, so Bicep,
+  Terraform, PowerShell, and the image build still need a local validate/plan/parse/
+  build before first use.
 
 ## Teardown
 
